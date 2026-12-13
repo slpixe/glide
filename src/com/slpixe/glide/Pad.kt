@@ -74,9 +74,10 @@ class Pad : Activity(), Motion.Output {
     private var buttons = 0
     private var paused = false
     private var active = false
-    private var binding = false
+    private var service: MouseService? = null
     private var registering = false
     private var boot = true
+    private var fadeEnabled = false
     private var faded = false
     private var fadeQueued = false
     private var lastActivity = 0L
@@ -84,7 +85,7 @@ class Pad : Activity(), Motion.Output {
         object : Runnable {
             override fun run() {
                 fadeQueued = false
-                if (!connected() || controls != null || !prefs.getBoolean("fade", false)) return
+                if (!connected() || controls != null || !fadeEnabled) return
                 val remaining = 15000 - (SystemClock.uptimeMillis() - lastActivity)
                 if (remaining > 0) fadeQueued = main.postDelayed(this, remaining)
                 else {
@@ -99,9 +100,9 @@ class Pad : Activity(), Motion.Output {
             faded = false
             touch.invalidate()
         }
-        if (controls != null) return
+        if (controls != null || !fadeEnabled) return
         lastActivity = SystemClock.uptimeMillis()
-        if (!fadeQueued && prefs.getBoolean("fade", false))
+        if (!fadeQueued)
             fadeQueued = main.postDelayed(fade, 15000)
     }
 
@@ -211,6 +212,7 @@ class Pad : Activity(), Motion.Output {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         prefs = getSharedPreferences("glide", MODE_PRIVATE)
+        fadeEnabled = prefs.getBoolean("fade", false)
         paused = prefs.getBoolean("paused", false)
         slot = prefs.getInt("slot", 0)
         count = prefs.getInt("count", 2)
@@ -255,15 +257,18 @@ class Pad : Activity(), Motion.Output {
         if (!allowed()) return say("Allow Nearby devices, then retry")
         if (!bluetooth.isEnabled) return say("Turn Bluetooth on, then retry")
         val profile = hid
-        if (profile == null && !binding) {
+        if (profile == null && service == null) {
             say("Starting Bluetooth mouse…")
-            binding = bluetooth.getProfileProxy(this, service, HID_DEVICE)
-            if (!binding) say("Bluetooth HID device profile unavailable")
-            else
+            val request = MouseService()
+            service = request
+            if (!bluetooth.getProfileProxy(this, request, HID_DEVICE)) {
+                service = null
+                say("Bluetooth HID device profile unavailable")
+            } else
                 main.postDelayed(
                     {
-                        if (active && hid == null) {
-                            binding = false
+                        if (service === request && hid == null) {
+                            service = null
                             say("No HID service response. Check phone support and retry.")
                         }
                     },
@@ -278,12 +283,13 @@ class Pad : Activity(), Motion.Output {
                     BluetoothHidDevice.SUBCLASS1_MOUSE,
                     descriptor,
                 )
-            registering = profile.registerApp(info, null, null, mainExecutor, callback)
+            val session = service ?: return
+            registering = profile.registerApp(info, null, null, mainExecutor, callback(session))
             if (!registering) say("Mouse unavailable. Close other Bluetooth mouse apps and retry.")
             else
                 main.postDelayed(
                     {
-                        if (registering && !ready) {
+                        if (service === session && registering && !ready) {
                             registering = false
                             say("Mouse registration timed out. Retry.")
                         }
@@ -293,28 +299,29 @@ class Pad : Activity(), Motion.Output {
         }
     }
 
-    private val service =
-        object : BluetoothProfile.ServiceListener {
-            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
-                binding = false
-                if (!active || (hid != null && hid !== proxy)) {
-                    adapter?.closeProfileProxy(profile, proxy)
-                    return
-                }
-                hid = proxy as BluetoothHidDevice
-                startMouse()
+    // Each bind has its own identity. A late callback from a previous foreground
+    // session must never replace or disconnect the current profile.
+    private inner class MouseService : BluetoothProfile.ServiceListener {
+        override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+            if (service !== this || !active || (hid != null && hid !== proxy)) {
+                if (hid !== proxy) adapter?.closeProfileProxy(profile, proxy)
+                return
             }
-
-            override fun onServiceDisconnected(profile: Int) {
-                binding = false
-                registering = false
-                ready = false
-                hid = null
-                live = null
-                motion.cancel()
-                say("Bluetooth stopped. Open Settings.")
-            }
+            hid = proxy as BluetoothHidDevice
+            startMouse()
         }
+
+        override fun onServiceDisconnected(profile: Int) {
+            if (service !== this) return
+            service = null
+            registering = false
+            ready = false
+            hid = null
+            live = null
+            motion.cancel()
+            say("Bluetooth stopped. Open Settings.")
+        }
+    }
 
     private fun neutral() {
         motion.cancel()
@@ -324,6 +331,7 @@ class Pad : Activity(), Motion.Output {
 
     override fun onStop() {
         active = false
+        service = null
         main.removeCallbacksAndMessages(null)
         fadeQueued = false
         hid?.let { profile ->
@@ -341,10 +349,10 @@ class Pad : Activity(), Motion.Output {
         super.onStop()
     }
 
-    private val callback =
+    private fun callback(session: MouseService) =
         object : BluetoothHidDevice.Callback() {
             override fun onAppStatusChanged(device: BluetoothDevice?, ok: Boolean) {
-                if (hid == null || !active) return
+                if (service !== session || hid == null || !active) return
                 registering = false
                 ready = ok
                 if (!ok) {
@@ -356,7 +364,7 @@ class Pad : Activity(), Motion.Output {
             }
 
             override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
-                if (!active || !ready) return
+                if (service !== session || !active || !ready) return
                 if (paused && !pairing) {
                     if (state == STATE_CONNECTED) hid?.disconnect(device)
                     if (state == STATE_DISCONNECTED) say("Disconnected · choose Connect to resume")
@@ -385,7 +393,7 @@ class Pad : Activity(), Motion.Output {
 
             override fun onGetReport(device: BluetoothDevice, type: Byte, id: Byte, size: Int) {
                 val profile = hid ?: return
-                if (!ready) return
+                if (service !== session || !ready) return
                 if (type == BluetoothHidDevice.REPORT_TYPE_INPUT && id.toInt() == 0)
                     profile.replyReport(
                         device,
@@ -506,7 +514,9 @@ class Pad : Activity(), Motion.Output {
     }
 
     override fun report(buttons: Int, x: Int, y: Int, wheel: Int, pan: Int) {
-        if (!connected()) return
+        // Only confirm() sets live, after matching the selected address. Slot
+        // changes clear it before switching or preserve the same paired device.
+        if (!ready) return
         val device = live ?: return
         this.buttons = buttons
         packet[0] = buttons.toByte()
@@ -576,6 +586,7 @@ class Pad : Activity(), Motion.Output {
         onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
         root.removeView(panel)
         controls = null
+        fadeEnabled = prefs.getBoolean("fade", false)
         // Reordering or removing another slot can change the connected slot's letter.
         if (connected()) touch.updateLabel(name(slot))
         immerse()
