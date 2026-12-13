@@ -4,13 +4,13 @@
 
 **Use your Android phone as a Bluetooth trackpad.** Pair it with your computer, put the phone beside your keyboard and swipe with three fingers to switch computers.
 
-Native Java · Android 9+ · Bluetooth HID Device · No desktop software · No internet permission
+Native Java · Android 15+ · Bluetooth HID Device · No desktop software · No internet permission
 
-<img src="docs/gestures.png" alt="Glide's in-app guide to one-, two- and three-finger gestures" width="232" align="right">
+
 
 ## First connection
 
-1. [Download Glide.apk](https://github.com/slpixe/glide/releases/latest/download/Glide.apk) or [build the APK](#build) and install it on your phone.
+1. [Build the preview](#build) and install it on your phone. The [published 1.9.1 release](https://github.com/slpixe/glide/releases/tag/v1.9.1) still supports Android 9 and uses horizontal scrolling.
 2. Turn on Bluetooth, open Glide and allow Nearby devices if prompted.
 3. Tap an empty slot and choose **Assign**. Select your computer if it appears in the paired list.
 4. For a new computer, tap **Pair a new device**. On the computer, open Bluetooth settings and select the phone. Check the pairing codes on both screens, then refresh the paired list in Glide and select the computer.
@@ -26,12 +26,17 @@ Glide needs a phone that supports the Bluetooth HID Device profile. Android vers
 | Tap or double tap | Click or double-click |
 | Tap, then press and slide | Drag until you lift your finger |
 | Tap with two fingers | Right-click |
-| Slide two fingers | Scroll vertically or horizontally |
+| Slide two fingers up or down | Scroll vertically |
+| Swipe two fingers left or right, then lift | Back or Forward in apps that support mouse side buttons |
 | Tap with three fingers | Middle-click |
 | Swipe three fingers right or left | Next or previous assigned device |
 | Hold three fingers, or tap the corner dots | Open Settings |
 
-<br clear="right">
+
+
+## Browser navigation
+
+Two-finger navigation is on by default. Swipe decisively sideways and lift both fingers. Each gesture sends a single mouse button press and release. Turn the setting off to restore horizontal scrolling. Some computers cache the old three-button mouse layout. If navigation fails after upgrading, remove the Bluetooth pairing at both ends and pair again. Browser support varies.
 
 ## Switching computers
 
@@ -49,7 +54,7 @@ Pairing can make the phone discoverable for up to two minutes. Only confirm a pa
 
 ## Build
 
-Use a trusted Docker engine, OpenSSL and tar on macOS or Linux. The first build downloads the toolchain. Compilation, gesture checks and signing run in network-disabled containers. Java and the Android SDK stay inside Docker.
+Use a trusted Docker engine, OpenSSL and tar on macOS or Linux. The first build downloads the toolchain. Android resource packaging uses Google’s Linux x86-64 AAPT2 and requires amd64 emulation on ARM hosts. Compilation, gesture checks and signing run in network-disabled containers. Java and the Android SDK stay inside Docker.
 
 ```sh
 ./build.sh
@@ -68,6 +73,10 @@ The first build creates a local signing pair in `$XDG_DATA_HOME/glide/signing` (
 If the pointer does not move, check that the phone is unlocked, Glide is visible and the slot says **Connected**. Close other Bluetooth mouse apps. Tap the slot and choose **Connect**. If the computer previously paired with the phone for another purpose, try pairing again from Glide.
 
 For a bug report, include the Android version, computer OS and steps to reproduce. Redact device names, Bluetooth addresses and pairing codes from screenshots or logs.
+
+## Maintainer
+
+Slpixe · [GitHub](https://github.com/slpixe)
 
 ## Licence
 

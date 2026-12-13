@@ -12,7 +12,8 @@ tmp=$(mktemp -d "$PWD/build/tmp.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 image=glide-android-tools:1
-docker build -t "$image" - < Dockerfile
+docker build --target tools -t "$image" - < Dockerfile
+docker build --platform linux/amd64 --target resources -t glide-resources:1 - < Dockerfile
 export COPYFILE_DISABLE=1
 # Containers get only the files listed in the tar streams. No host mounts.
 isolated() {
@@ -20,7 +21,14 @@ isolated() {
         --read-only --tmpfs /tmp:exec,mode=1777 -w /tmp "$image" \
         sh -ec 'mkdir app; cd app; tar xf -; exec sh -ec "$1"' glide "$1"
 }
-tar --no-xattrs -cf - AndroidManifest.xml src res tests compile.sh |
+tar --no-xattrs -cf - AndroidManifest.xml res |
+    docker run -i --rm --platform linux/amd64 --network none --cap-drop ALL --user 65534 \
+        --read-only --tmpfs /tmp:mode=1777 -w /tmp glide-resources:1 sh -ec '
+        tar xf -
+        /tools/aapt2 compile --dir res -o resources.zip >&2
+        /tools/aapt2 link -I /tools/android37.jar --manifest AndroidManifest.xml -o app.apk resources.zip >&2
+        cat app.apk' > "$tmp/app.apk"
+tar --no-xattrs -cf - src tests compile.sh -C "$tmp" app.apk |
     isolated 'sh compile.sh >&2; cat aligned.apk' > "$tmp/aligned.apk"
 
 if [ ! -e "$key/glide.pk8" ] && [ ! -e "$key/glide.crt" ]; then

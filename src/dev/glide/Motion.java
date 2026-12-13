@@ -10,7 +10,9 @@ final class Motion {
     final Output out;
     Motion(Output output) { out=output; }
     float speed=1.6f, scroll=1;
-    boolean reverse, acceleration=true;
+    boolean reverse, acceleration=true, navigation=true;
+    private int axis, pendingButton;
+    private static final int HORIZONTAL=1, VERTICAL=2, BACK=8, FORWARD=16;
     private float x,y,startX,startY,rx,ry,distance,lastX,lastY;
     private long start,lastTap=-1000;
     private int peak;
@@ -19,12 +21,12 @@ final class Motion {
     void begin(float a,float b,long now) {
         second=now-lastTap<320 && Math.hypot(a-lastX,b-lastY)<40;
         lastTap=-1000;
-        peak=1; start=now; done=false; distance=0;
+        axis=pendingButton=0; peak=1; start=now; done=false; distance=0;
         rebase(1,a,b);
     }
     void rebase(int count,float a,float b) {
         if(count>1 && held) { release(); done=true; }
-        if(count>peak) { peak=count; distance=0; }
+        if(count>peak) { axis=pendingButton=0;peak=count; distance=0; }
         startX=x=a; startY=y=b; rx=ry=0;
     }
     void hold(int count) {
@@ -40,6 +42,20 @@ final class Motion {
             done=true; out.swap(a>startX?1:-1); return;
         }
         if(count>2 || distance< (count==1?4:7)) return;
+        if(count==2 && navigation){
+            float sx=a-startX,sy=b-startY;
+            if(axis==0){
+                if(distance<12)return;
+                axis=Math.abs(sx)>1.8f*Math.abs(sy)?HORIZONTAL:VERTICAL;
+            }
+            if(axis==HORIZONTAL){
+                // Commit on lift so a late third finger can still switch devices.
+                if(pendingButton==0 && Math.abs(sx)>=72 && Math.abs(sx)>1.8f*Math.abs(sy))
+                    pendingButton=sx<0?BACK:FORWARD;
+                return;
+            }
+            dx=0;
+        }
         x=a; y=b;
         if(count==1 && second && !held) {
             held=true; out.report(1,0,0,0,0);
@@ -58,7 +74,10 @@ final class Motion {
     }
     static int limit(int n) { return Math.max(-127,Math.min(127,n)); }
     void end(long now) {
-        if(!done && !held && peak<=3 && distance<(peak==1?4:7) && now-start<300) {
+        if(!done && peak==2 && pendingButton!=0){
+            out.report(pendingButton,0,0,0,0);
+            out.report(0,0,0,0,0);
+        }else if(!done && !held && peak<=3 && distance<(peak==1?4:7) && now-start<300) {
             out.report(1<<(peak-1),0,0,0,0);
             out.report(0,0,0,0,0);
             if(peak==1 && !second) {lastTap=now; lastX=x; lastY=y;}

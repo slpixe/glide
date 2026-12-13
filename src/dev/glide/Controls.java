@@ -153,6 +153,8 @@ final class Controls extends FrameLayout {
         section("PREFERENCES");
         LinearLayout opts=block(body,false,6,CARD,14);
         toggle(opts,"Pointer acceleration","acceleration",true);
+        toggle(opts,"Two-finger navigation","navigation",true);
+        text(opts,"Swipe left for Back or right for Forward. Turn off for horizontal scrolling.",13,MUTED,false);
         toggle(opts,"Reverse scrolling","reverse",false);
         toggle(opts,"Connection buzzes","buzz",true);
         toggle(opts,"Coloured border","border",true);
@@ -442,8 +444,15 @@ final class Controls extends FrameLayout {
         s.setOnCheckedChangeListener((v,on)->{
             if(key.equals("sync"))a.setSync(on);
             else a.prefs.edit().putBoolean(key,on).apply();
+            if(key.equals("navigation"))a.motion.navigation=on;
             if(key.equals("reverse"))a.motion.reverse=on;
             if(key.equals("acceleration"))a.motion.acceleration=on;
+            if(!key.equals("sync") && !key.equals("lights") && !key.equals("forceLights")){
+                if(key.equals("border"))setBorder(accent);
+                s.setTrackDrawable(new Rail(a,false,on,accent));
+                s.setThumbDrawable(new Rail(a,true,on,accent));
+                return;
+            }
             refresh();
         });
         click(row,()->s.performClick());
@@ -454,7 +463,7 @@ final class Controls extends FrameLayout {
             {"Slide","Move pointer"},{"Tap","Left click"},{"Double tap","Double click"},
             {"Tap, then press and slide","Drag until lifted"}});
         group("TWO FINGERS",new String[][]{
-            {"Slide up or down","Scroll"},{"Slide sideways","Scroll horizontally"},{"Tap","Right click"}});
+            {"Slide up or down","Scroll"},{"Slide sideways",a.motion.navigation?"Left back · Right forward":"Scroll horizontally"},{"Tap","Right click"}});
         group("THREE FINGERS",new String[][]{
             {"Tap","Middle click"},{"Swipe right","Next device"},{"Swipe left","Previous device"},
             {"Hold","Open settings"}});

@@ -23,15 +23,24 @@ final class Neon {
         final PathMeasure perimeter=new PathMeasure();
         final Path glint=new Path();
         float progress=-1;
+        Path path;
+        LinearGradient fill;
+        protected void onBoundsChange(Rect r){
+            float w=r.width()/unit-2,h=r.height()/unit-2;
+            if(w<=0 || h<=0)return;
+            path=cut(w,h,Math.min(h*.23f,12));
+            fill=new LinearGradient(0,0,w,h,base,lit?0xff100e24:0xff100e23,Shader.TileMode.CLAMP);
+            perimeter.setPath(path,true);
+        }
         Panel(Pad a,int bg,int border,boolean bright){
             base=bg;edge=border;lit=bright;unit=a.getResources().getDisplayMetrics().density;
         }
         public void draw(Canvas c){
             Rect r=getBounds();float w=r.width()/unit-2,h=r.height()/unit-2;
             c.save();c.translate(r.left+unit,r.top+unit);c.scale(unit,unit);
-            Path path=cut(w,h,Math.min(h*.23f,12));
+            if(path==null){c.restore();return;}
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0,0,w,h,base,lit?0xff100e24:0xff100e23,Shader.TileMode.CLAMP));
+            p.setShader(fill);
             c.drawPath(path,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);
             if(lit){
                 p.setStrokeWidth(3);p.setColor(alpha(edge,50));c.drawPath(path,p);
@@ -43,7 +52,7 @@ final class Neon {
                 for(int i=0;i<3;i++)c.drawLine(w-22-6*i,h-1,w-19-6*i,h-5,p);
             }
             if(progress>=0){
-                perimeter.setPath(path,true);float len=perimeter.getLength();
+                float len=perimeter.getLength();
                 p.setStrokeCap(Paint.Cap.ROUND);
                 for(int j=0;j<8;j++){
                     float end=(progress*len-j*4+len)%len;

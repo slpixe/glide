@@ -21,6 +21,7 @@ class Check implements Motion.Output {
         m.cancel(); assert c.buttons==0 && c.taps==2;
         for(int i=2;i<=3;i++){m.begin(0,0,400);m.rebase(i,80,40);m.end(490);}
         assert c.taps==8;
+        m.navigation=false;
         m.begin(0,0,500);m.rebase(2,50,50);m.move(2,82,2);m.move(1,95,2);m.end(600);
         assert c.w==3 && c.p==2 && c.x==-486 && c.taps==8;
         m.begin(0,0,650);m.rebase(3,0,0);m.move(3,100,4);m.hold(3);m.end(770);
@@ -28,6 +29,20 @@ class Check implements Motion.Output {
         m.begin(0,0,800);m.rebase(3,100,0);m.move(3,0,0);m.end(890);assert c.swap==0;
         m.begin(0,0,900);m.rebase(3,0,0);m.hold(3);m.end(1600);
         assert c.settings==1 && c.taps==8;
+        Check nav=new Check();Motion n=new Motion(nav);
+        assert n.navigation;
+        for(int dir:new int[]{-1,1}){
+            n.begin(0,0,2000);n.rebase(2,0,0);n.move(2,dir*95,5);n.move(2,dir*290,6);
+            assert nav.buttons==0;
+            n.rebase(1,0,0);n.end(2200);
+            assert nav.buttons==0 && nav.taps==(dir<0?8:24) && nav.w==0 && nav.p==0;
+        }
+        n.begin(0,0,2300);n.rebase(2,0,0);n.move(2,60,1);n.end(2450);
+        n.begin(0,0,2500);n.rebase(2,0,0);n.move(2,8,32);n.move(2,160,48);n.end(2700);
+        assert nav.taps==24 && nav.w==-3 && nav.p==0;
+        n.begin(0,0,2800);n.rebase(2,0,0);n.move(2,-99,3);n.cancel();n.end(2900);
+        n.begin(0,0,3000);n.rebase(2,0,0);n.move(2,90,4);n.rebase(3,0,0);n.move(3,95,1);n.end(3250);
+        assert nav.swap==1 && nav.taps==24;
         System.out.println("Gesture checks passed");
     }
 }

@@ -1,0 +1,8 @@
+Glide turns your phone into a Bluetooth mouse. Pair directly with a computer and use the black screen as a trackpad. No desktop software or internet connection is required.
+
+• Slide to point, tap to click and use two fingers to scroll or right-click.
+• Swipe two fingers left or right for Back and Forward in apps that support mouse side buttons. Switch to horizontal scrolling in Settings.
+• Swipe three fingers to switch computers. Identify each one by its border colour and vibration count.
+• Set pointer and scroll speeds separately for each computer, or share them across devices.
+
+Your phone must support the Bluetooth HID Device profile. Keep Glide visible and your phone unlocked while using it.

@@ -1,0 +1,1 @@
+Two-finger horizontal swipes now send Back and Forward mouse buttons by default. Turn off Two-finger navigation to restore horizontal scrolling. If an existing pairing still recognises only three buttons, you may need to pair again. This build requires Android 15 or newer.

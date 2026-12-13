@@ -37,3 +37,6 @@ out/
 *.iml
 .DS_Store
 ._*
+/rules.pro
+/check/
+/classes/

@@ -1,7 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.glide" android:versionCode="13" android:versionName="1.9.1">
- <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
- <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
- <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.glide" android:versionCode="14" android:versionName="1.10.0">
+ <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="37"/>
  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/>
  <uses-permission android:name="android.permission.VIBRATE"/>

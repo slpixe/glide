@@ -12,10 +12,10 @@ import static android.bluetooth.BluetoothProfile.*;
 import static android.Manifest.permission.*;
 
 public class Pad extends Activity implements Motion.Output {
-    // Mouse application, three buttons, relative X/Y, wheel and Consumer AC Pan.
+    // Mouse application, five buttons, relative X/Y, wheel and Consumer AC Pan.
     static final byte[] DESCRIPTOR = descriptor(
-        "05 01 09 02 A1 01 09 01 A1 00 05 09 19 01 29 03 15 00 25 01 "+
-        "95 03 75 01 81 02 95 01 75 05 81 03 05 01 09 30 09 31 09 38 "+
+        "05 01 09 02 A1 01 09 01 A1 00 05 09 19 01 29 05 15 00 25 01 "+
+        "95 05 75 01 81 02 95 01 75 03 81 03 05 01 09 30 09 31 09 38 "+
         "15 81 25 7F 75 08 95 03 81 06 05 0C 0A 38 02 95 01 81 06 C0 C0");
     static byte[] descriptor(String hex) {
         String[] parts=hex.split(" ");
@@ -29,16 +29,22 @@ public class Pad extends Activity implements Motion.Output {
     FrameLayout root;
     Controls controls;
     int count;
-    boolean faded;
-    final Runnable fade=()->{
-        if(connected() && controls==null && this.prefs.getBoolean("fade",false)){
-            faded=true;this.touch.invalidate();
+    boolean faded, fadeQueued;
+    long lastActivity;
+    final Runnable fade=new Runnable(){
+        public void run(){
+            fadeQueued=false;
+            if(!connected() || controls!=null || !prefs.getBoolean("fade",false))return;
+            long remaining=15000-(SystemClock.uptimeMillis()-lastActivity);
+            if(remaining>0)fadeQueued=main.postDelayed(this,remaining);
+            else {faded=true;touch.invalidate();}
         }
     };
     void wake(){
-        main.removeCallbacks(fade);
         if(faded){faded=false;touch.invalidate();}
-        if(controls==null && prefs.getBoolean("fade",false))main.postDelayed(fade,15000);
+        if(controls!=null)return;
+        lastActivity=SystemClock.uptimeMillis();
+        if(!fadeQueued && prefs.getBoolean("fade",false))fadeQueued=main.postDelayed(fade,15000);
     }
     int color(int i){return prefs.getInt("color"+i,colors[i%colors.length]);}
     void addSlot(){
@@ -134,6 +140,7 @@ public class Pad extends Activity implements Motion.Output {
         slot=prefs.getInt("slot",0);
         count=prefs.getInt("count",2);
         loadSpeed();
+        motion.navigation=prefs.getBoolean("navigation",true);
         motion.reverse=prefs.getBoolean("reverse",false);
         motion.acceleration=prefs.getBoolean("acceleration",true);
         adapter=getSystemService(BluetoothManager.class).getAdapter();
@@ -193,7 +200,7 @@ public class Pad extends Activity implements Motion.Output {
     }
     protected void onStop(){
         active=false;
-        main.removeCallbacksAndMessages(null);
+        main.removeCallbacksAndMessages(null);fadeQueued=false;
         if(hid!=null){
             if(allowed()){
                 neutral();
@@ -315,10 +322,13 @@ public class Pad extends Activity implements Motion.Output {
         }
         settings();
     }
+    final byte[] packet=new byte[5];
     public void report(int b,int x,int y,int w,int p){
         if(!connected())return;
         buttons=b;
-        if(!hid.sendReport(live,0,new byte[]{(byte)b,(byte)x,(byte)y,(byte)w,(byte)p})){
+        // Main thread only. The Bluetooth service receives a parcelled copy.
+        packet[0]=(byte)b;packet[1]=(byte)x;packet[2]=(byte)y;packet[3]=(byte)w;packet[4]=(byte)p;
+        if(!hid.sendReport(live,0,packet)){
             live=null;buttons=0;say("Report failed · reconnect in Settings");
         }
     }
@@ -345,16 +355,16 @@ public class Pad extends Activity implements Motion.Output {
         motion.cancel();wake();
         controls=new Controls(this);
         root.addView(controls);
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0,back);
         touch.invalidate();
     }
     void closeSettings(){
         if(controls==null)return;
+        getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
         root.removeView(controls);controls=null;immerse();wake();touch.invalidate();
         if(pairing){pairing=false;connect();}
     }
-    public void onBackPressed(){
-        if(controls==null)super.onBackPressed(); else controls.back();
-    }
+    final android.window.OnBackInvokedCallback back=()->{if(controls!=null)controls.back();};
     final class Touch extends View {
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         int fingers;
