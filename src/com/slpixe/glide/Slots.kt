@@ -1,4 +1,4 @@
-package dev.glide
+package com.slpixe.glide
 
 object Slots {
     @JvmStatic

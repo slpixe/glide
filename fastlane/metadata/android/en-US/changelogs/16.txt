@@ -1,0 +1,1 @@
+Glide now uses com.slpixe.glide. This installs separately from earlier versions. Assign your computers again in the new app. The Bluetooth mouse layout now loads directly from a byte array.

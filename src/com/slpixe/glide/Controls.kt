@@ -1,4 +1,4 @@
-package dev.glide
+package com.slpixe.glide
 
 import android.content.res.ColorStateList
 import android.graphics.*

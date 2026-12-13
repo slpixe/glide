@@ -8,6 +8,8 @@ Native Kotlin · Android 15+ · Bluetooth HID Device · No desktop software · N
 
 <img src="docs/gestures.png" alt="Glide gesture guide" width="232" align="right">
 
+**Upgrading from 1.10.1 or earlier?** Starting with 1.10.2, Glide uses `com.slpixe.glide`. Android installs it alongside the previous app. Disconnect the old app, then assign your paired computers and set your preferences in the new one. You can remove the old app after checking the new setup.
+
 ## First connection
 
 1. [Download the APK](https://github.com/slpixe/glide/releases/latest) or [build Glide](#build) and install it on your phone. For Android 9–14, use [Glide 1.9.1](https://github.com/slpixe/glide/releases/tag/v1.9.1).

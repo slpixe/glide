@@ -1,4 +1,4 @@
-package dev.glide;
+package com.slpixe.glide;
 class Check implements Motion.Output {
     int buttons,x,y,w,p,taps,swap,settings;
     public void report(int b,int u,int v,int a,int h) {

@@ -1,4 +1,4 @@
-package dev.glide
+package com.slpixe.glide
 
 import android.Manifest.permission.BLUETOOTH_ADVERTISE
 import android.Manifest.permission.BLUETOOTH_CONNECT
@@ -17,12 +17,19 @@ class Pad : Activity(), Motion.Output {
     companion object {
         // Five buttons, relative X/Y, wheel and Consumer AC Pan. No report ID.
         private val descriptor =
-            ("05 01 09 02 A1 01 09 01 A1 00 05 09 19 01 29 05 15 00 25 01 " +
-                    "95 05 75 01 81 02 95 01 75 03 81 03 05 01 09 30 09 31 09 38 " +
-                    "15 81 25 7F 75 08 95 03 81 06 05 0C 0A 38 02 95 01 81 06 C0 C0")
-                .split(" ")
-                .map { it.toInt(16).toByte() }
-                .toByteArray()
+            byteArrayOf(
+                0x05, 0x01, 0x09, 0x02, 0xA1.toByte(), 0x01,
+                0x09, 0x01, 0xA1.toByte(), 0x00, 0x05, 0x09,
+                0x19, 0x01, 0x29, 0x05, 0x15, 0x00,
+                0x25, 0x01, 0x95.toByte(), 0x05, 0x75, 0x01,
+                0x81.toByte(), 0x02, 0x95.toByte(), 0x01, 0x75, 0x03,
+                0x81.toByte(), 0x03, 0x05, 0x01, 0x09, 0x30,
+                0x09, 0x31, 0x09, 0x38, 0x15, 0x81.toByte(),
+                0x25, 0x7F, 0x75, 0x08, 0x95.toByte(), 0x03,
+                0x81.toByte(), 0x06, 0x05, 0x0C, 0x0A, 0x38,
+                0x02, 0x95.toByte(), 0x01, 0x81.toByte(), 0x06, 0xC0.toByte(),
+                0xC0.toByte(),
+            )
         private val colors =
             intArrayOf(
                 0xff56e5ca.toInt(),

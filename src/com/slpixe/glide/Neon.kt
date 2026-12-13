@@ -1,4 +1,4 @@
-package dev.glide
+package com.slpixe.glide
 
 import android.graphics.*
 import android.graphics.drawable.Drawable
