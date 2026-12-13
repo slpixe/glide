@@ -12,8 +12,8 @@ tmp=$(mktemp -d "$PWD/build/tmp.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 image=glide-android-tools:1
-docker build --target tools -t "$image" - < Dockerfile
-docker build --platform linux/amd64 --target resources -t glide-resources:1 - < Dockerfile
+docker build --target tools -t "$image" .
+docker build --platform linux/amd64 --target resources -t glide-resources:1 .
 export COPYFILE_DISABLE=1
 # Containers get only the files listed in the tar streams. No host mounts.
 isolated() {

@@ -6,6 +6,8 @@ WORKDIR /tmp/build
 RUN echo '58366f77067207c39a17d469de7b05701d2877212a9c55201bcb0af43e59e903  /tools/r8.jar' | sha256sum -c -
 RUN curl -fsSL --retry 3 https://dl.google.com/android/repository/platform-37.0_r02.zip -o sdk.zip && unzip -p sdk.zip '*/android.jar' > /tools/android37.jar && rm sdk.zip && sha256sum /tools/android37.jar
 RUN echo 'bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177  /tools/android37.jar' | sha256sum -c -
+COPY kotlin-tools.sh /tools/
+RUN sh /tools/kotlin-tools.sh /kt
 FROM tools AS downloads
 RUN curl -fsSL --retry 3 https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/9.1.0-14792394/aapt2-9.1.0-14792394-linux.jar -o a.jar && \
     echo 'e7ae17af6e4093c771243e82d66462353de87befaac206bfb43e557ac1c34440  a.jar' | sha256sum -c - && \

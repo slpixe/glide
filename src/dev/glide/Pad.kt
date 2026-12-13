@@ -1,0 +1,652 @@
+package dev.glide
+
+import android.Manifest.permission.BLUETOOTH_ADVERTISE
+import android.Manifest.permission.BLUETOOTH_CONNECT
+import android.app.Activity
+import android.bluetooth.*
+import android.bluetooth.BluetoothProfile.*
+import android.content.*
+import android.graphics.*
+import android.os.*
+import android.view.*
+import android.widget.FrameLayout
+import android.window.OnBackInvokedCallback
+import kotlin.math.roundToInt
+
+class Pad : Activity(), Motion.Output {
+    companion object {
+        // Five buttons, relative X/Y, wheel and Consumer AC Pan. No report ID.
+        private val descriptor =
+            ("05 01 09 02 A1 01 09 01 A1 00 05 09 19 01 29 05 15 00 25 01 " +
+                    "95 05 75 01 81 02 95 01 75 03 81 03 05 01 09 30 09 31 09 38 " +
+                    "15 81 25 7F 75 08 95 03 81 06 05 0C 0A 38 02 95 01 81 06 C0 C0")
+                .split(" ")
+                .map { it.toInt(16).toByte() }
+                .toByteArray()
+        private val colors =
+            intArrayOf(
+                0xff56e5ca.toInt(),
+                0xffffb354.toInt(),
+                0xff9abfff.toInt(),
+                0xffef97bc.toInt(),
+                0xffbfabff.toInt(),
+                0xffcdf480.toInt(),
+            )
+        private val permissions = arrayOf(BLUETOOTH_CONNECT, BLUETOOTH_ADVERTISE)
+    }
+
+    val motion = Motion(this)
+    private val main = Handler(Looper.getMainLooper())
+    private val packet = ByteArray(5)
+    private lateinit var root: FrameLayout
+    private lateinit var touch: Touch
+    private var controls: Controls? = null
+    lateinit var prefs: SharedPreferences
+        private set
+
+    var adapter: BluetoothAdapter? = null
+        private set
+
+    private var hid: BluetoothHidDevice? = null
+    private var live: BluetoothDevice? = null
+    var message = "Starting Bluetooth…"
+        private set
+
+    var count = 2
+        private set
+
+    var slot = 0
+        private set
+
+    var ready = false
+        private set
+
+    var pairing = false
+    private var buttons = 0
+    private var paused = false
+    private var active = false
+    private var binding = false
+    private var registering = false
+    private var boot = true
+    private var faded = false
+    private var fadeQueued = false
+    private var lastActivity = 0L
+    private val fade =
+        object : Runnable {
+            override fun run() {
+                fadeQueued = false
+                if (!connected() || controls != null || !prefs.getBoolean("fade", false)) return
+                val remaining = 15000 - (SystemClock.uptimeMillis() - lastActivity)
+                if (remaining > 0) fadeQueued = main.postDelayed(this, remaining)
+                else {
+                    faded = true
+                    touch.invalidate()
+                }
+            }
+        }
+
+    private fun wake() {
+        if (faded) {
+            faded = false
+            touch.invalidate()
+        }
+        if (controls != null) return
+        lastActivity = SystemClock.uptimeMillis()
+        if (!fadeQueued && prefs.getBoolean("fade", false))
+            fadeQueued = main.postDelayed(fade, 15000)
+    }
+
+    fun dp(n: Int) = (n * resources.displayMetrics.density).roundToInt()
+
+    fun address(i: Int) = prefs.getString("mac$i", "").orEmpty()
+
+    fun color(i: Int) = prefs.getInt("color$i", colors[i % colors.size])
+
+    fun addSlot() {
+        val next =
+            colors.firstOrNull { candidate -> (0 until count).none { color(it) == candidate } }
+                ?: colors[count % colors.size]
+        prefs.edit().putInt("color$count", next).putInt("count", count + 1).apply()
+        count++
+    }
+
+    private fun SharedPreferences.Editor.copySlot(from: Int, to: Int) {
+        putString("mac$to", address(from))
+            .putInt("color$to", color(from))
+            .putFloat("speed$to", prefs.getFloat("speed$from", 1.6f))
+            .putFloat("scroll$to", prefs.getFloat("scroll$from", prefs.getFloat("scroll", 1f)))
+    }
+
+    fun moveSlot(from: Int, to: Int) {
+        if (from !in 0 until count || to !in 0 until count || from == to) return
+        val edit = prefs.edit()
+        edit.copySlot(from, to)
+        edit.copySlot(to, from)
+        slot = Slots.afterSwap(slot, from, to)
+        edit.putInt("slot", slot).apply()
+        loadSpeed()
+        touch.invalidate()
+    }
+
+    fun name(i: Int): String {
+        val mac = address(i)
+        if (mac.isEmpty()) return "Empty slot"
+        if (allowed()) {
+            val device = adapter?.getRemoteDevice(mac)
+            val label = device?.alias ?: device?.name
+            if (!label.isNullOrBlank()) return label
+        }
+        return "Device " + Slots.letter(i)
+    }
+
+    fun sync() = prefs.getBoolean("sync", false)
+
+    private fun loadSpeed() {
+        motion.speed = prefs.getFloat(if (sync()) "sharedPointer" else "speed$slot", 1.6f)
+        motion.scroll =
+            prefs.getFloat(
+                if (sync()) "sharedScroll" else "scroll$slot",
+                prefs.getFloat("scroll", 1f),
+            )
+    }
+
+    fun setSync(on: Boolean) {
+        val edit = prefs.edit().putBoolean("sync", on)
+        if (on) edit.putFloat("sharedPointer", motion.speed).putFloat("sharedScroll", motion.scroll)
+        edit.apply()
+        loadSpeed()
+    }
+
+    fun removeSlot(i: Int) {
+        val current = i == slot
+        if (current) neutral()
+        val edit = prefs.edit()
+        val last = count - 1
+        for (j in i until last) edit.copySlot(j + 1, j)
+        edit.remove("color$last").remove("mac$last").remove("speed$last").remove("scroll$last")
+        count = maxOf(1, last)
+        slot = minOf(count - 1, if (i < slot) slot - 1 else slot)
+        edit.putInt("count", count).putInt("slot", slot).apply()
+        loadSpeed()
+        if (current) {
+            live = null
+            pairing = false
+            say("Slot removed")
+            if (ready)
+                hid?.let { profile ->
+                    val devices = profile.connectedDevices
+                    if (devices.isEmpty()) connect() else devices.forEach { profile.disconnect(it) }
+                }
+        } else controls?.refresh()
+        touch.invalidate()
+    }
+
+    private fun matches(device: BluetoothDevice?) = device?.address == address(slot)
+
+    fun connected() = ready && matches(live)
+
+    fun allowed() = permissions.all { checkSelfPermission(it) == 0 }
+
+    private fun immerse() {
+        window.insetsController?.apply {
+            systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsets.Type.systemBars())
+        }
+    }
+
+    override fun onWindowFocusChanged(focus: Boolean) {
+        super.onWindowFocusChanged(focus)
+        if (focus) immerse() else motion.cancel()
+    }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        prefs = getSharedPreferences("glide", MODE_PRIVATE)
+        paused = prefs.getBoolean("paused", false)
+        slot = prefs.getInt("slot", 0)
+        count = prefs.getInt("count", 2)
+        loadSpeed()
+        motion.navigation = prefs.getBoolean("navigation", true)
+        motion.reverse = prefs.getBoolean("reverse", false)
+        motion.acceleration = prefs.getBoolean("acceleration", true)
+        adapter = getSystemService(BluetoothManager::class.java)?.adapter
+        touch = Touch()
+        root = FrameLayout(this)
+        root.addView(touch)
+        setContentView(root)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        immerse()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        active = true
+        if (boot && !allowed()) requestPermissions(permissions, 1)
+        boot = false
+        if (paused || address(slot).isEmpty()) settings()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        startMouse()
+    }
+
+    override fun onRequestPermissionsResult(
+        request: Int,
+        names: Array<out String>,
+        result: IntArray,
+    ) {
+        super.onRequestPermissionsResult(request, names, result)
+        startMouse()
+    }
+
+    private fun startMouse() {
+        if (!active) return
+        val bluetooth = adapter ?: return say("Bluetooth unavailable")
+        if (!allowed()) return say("Allow Nearby devices, then retry")
+        if (!bluetooth.isEnabled) return say("Turn Bluetooth on, then retry")
+        val profile = hid
+        if (profile == null && !binding) {
+            say("Starting Bluetooth mouse…")
+            binding = bluetooth.getProfileProxy(this, service, HID_DEVICE)
+            if (!binding) say("Bluetooth HID device profile unavailable")
+            else
+                main.postDelayed(
+                    {
+                        if (active && hid == null) {
+                            binding = false
+                            say("No HID service response. Check phone support and retry.")
+                        }
+                    },
+                    6000,
+                )
+        } else if (profile != null && !ready && !registering) {
+            val info =
+                BluetoothHidDeviceAppSdpSettings(
+                    "Glide",
+                    "Wireless mouse",
+                    "Glide",
+                    BluetoothHidDevice.SUBCLASS1_MOUSE,
+                    descriptor,
+                )
+            registering = profile.registerApp(info, null, null, mainExecutor, callback)
+            if (!registering) say("Mouse unavailable. Close other Bluetooth mouse apps and retry.")
+            else
+                main.postDelayed(
+                    {
+                        if (registering && !ready) {
+                            registering = false
+                            say("Mouse registration timed out. Retry.")
+                        }
+                    },
+                    5000,
+                )
+        }
+    }
+
+    private val service =
+        object : BluetoothProfile.ServiceListener {
+            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                binding = false
+                if (!active || (hid != null && hid !== proxy)) {
+                    adapter?.closeProfileProxy(profile, proxy)
+                    return
+                }
+                hid = proxy as BluetoothHidDevice
+                startMouse()
+            }
+
+            override fun onServiceDisconnected(profile: Int) {
+                binding = false
+                registering = false
+                ready = false
+                hid = null
+                live = null
+                motion.cancel()
+                say("Bluetooth stopped. Open Settings.")
+            }
+        }
+
+    private fun neutral() {
+        motion.cancel()
+        if (connected()) report(0, 0, 0, 0, 0)
+        buttons = 0
+    }
+
+    override fun onStop() {
+        active = false
+        main.removeCallbacksAndMessages(null)
+        fadeQueued = false
+        hid?.let { profile ->
+            if (allowed()) {
+                neutral()
+                live?.let { profile.disconnect(it) }
+                if (ready || registering) profile.unregisterApp()
+            }
+            adapter?.closeProfileProxy(HID_DEVICE, profile)
+        }
+        ready = false
+        registering = false
+        live = null
+        hid = null
+        super.onStop()
+    }
+
+    private val callback =
+        object : BluetoothHidDevice.Callback() {
+            override fun onAppStatusChanged(device: BluetoothDevice?, ok: Boolean) {
+                if (hid == null || !active) return
+                registering = false
+                ready = ok
+                if (!ok) {
+                    live = null
+                    motion.cancel()
+                    return say("Mouse registration ended. Open Settings.")
+                }
+                connect()
+            }
+
+            override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
+                if (!active || !ready) return
+                if (paused && !pairing) {
+                    if (state == STATE_CONNECTED) hid?.disconnect(device)
+                    if (state == STATE_DISCONNECTED) say("Disconnected · choose Connect to resume")
+                    return
+                }
+                when (state) {
+                    STATE_CONNECTED ->
+                        when {
+                            pairing -> say("Paired? Tap a laptop’s Assign button.")
+                            matches(device) -> confirm(device)
+                            else -> hid?.disconnect(device)
+                        }
+                    STATE_DISCONNECTED -> {
+                        if (device == live) {
+                            live = null
+                            motion.cancel()
+                            buttons = 0
+                        }
+                        if (connected()) return
+                        if (pairing) say("Pair on the Mac, then assign a slot.")
+                        else if (!matches(device)) connect()
+                        else say("Disconnected · connect in Settings")
+                    }
+                }
+            }
+
+            override fun onGetReport(device: BluetoothDevice, type: Byte, id: Byte, size: Int) {
+                val profile = hid ?: return
+                if (!ready) return
+                if (type == BluetoothHidDevice.REPORT_TYPE_INPUT && id.toInt() == 0)
+                    profile.replyReport(
+                        device,
+                        type,
+                        id,
+                        byteArrayOf(if (matches(device)) buttons.toByte() else 0, 0, 0, 0, 0),
+                    )
+                else profile.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID)
+            }
+        }
+
+    private fun confirm(device: BluetoothDevice) {
+        val changed = device != live
+        live = device
+        say("Connected to " + name(slot))
+        if (!changed) return
+        motion.cancel()
+        report(0, 0, 0, 0, 0)
+        if (prefs.getBoolean("buzz", true)) {
+            val vibrator = getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
+            val pulses =
+                LongArray((slot + 1) * 2) { i ->
+                    when {
+                        i == 0 -> 0L
+                        i % 2 == 1 -> 65L
+                        else -> 105L
+                    }
+                }
+            if (vibrator.hasVibrator()) vibrator.vibrate(VibrationEffect.createWaveform(pulses, -1))
+        }
+    }
+
+    fun disconnect() {
+        if (!connected()) return
+        val target = live ?: return
+        val profile = hid ?: return
+        neutral()
+        paused = true
+        prefs.edit().putBoolean("paused", true).apply()
+        live = null
+        say("Disconnecting…")
+        profile.disconnect(target)
+        main.postDelayed(
+            {
+                if (!paused || !ready || pairing || !matches(target) || hid !== profile)
+                    return@postDelayed
+                if (profile.getConnectionState(target) == STATE_DISCONNECTED)
+                    say("Disconnected · choose Connect to resume")
+                else {
+                    say("Input paused · Bluetooth is still disconnecting")
+                    profile.disconnect(target)
+                }
+            },
+            2500,
+        )
+    }
+
+    fun connect() {
+        val profile = hid ?: return startMouse()
+        val bluetooth = adapter ?: return startMouse()
+        if (!ready || !allowed() || !bluetooth.isEnabled) return startMouse()
+        if (pairing) return say("Pair on the Mac, then assign a slot.")
+        if (paused) {
+            profile.connectedDevices.forEach { profile.disconnect(it) }
+            return say("Disconnected · choose Connect to resume")
+        }
+        for (device in profile.connectedDevices) {
+            if (matches(device)) return confirm(device)
+            say("Disconnecting previous device…")
+            if (!profile.disconnect(device)) say("Could not disconnect. Open Settings.")
+            return
+        }
+        if (address(slot).isEmpty()) return say("Assign a paired Mac to start")
+        val target = bluetooth.getRemoteDevice(address(slot))
+        if (target.bondState != BluetoothDevice.BOND_BONDED)
+            return say("Pair this Mac again and assign it")
+        say("Connecting to " + name(slot) + "…")
+        if (profile.getConnectionState(target) == STATE_DISCONNECTED && !profile.connect(target))
+            say("Connection failed · select a device to reconnect")
+        main.postDelayed(
+            {
+                if (
+                    ready &&
+                        !paused &&
+                        !pairing &&
+                        matches(target) &&
+                        !connected() &&
+                        hid === profile
+                ) {
+                    if (profile.getConnectionState(target) == STATE_CONNECTED) confirm(target)
+                    else say("No connection yet. Try connecting from the Mac.")
+                }
+            },
+            9000,
+        )
+    }
+
+    fun choose(i: Int, mac: String) {
+        neutral()
+        live = null
+        pairing = false
+        slot = i
+        paused = false
+        prefs.edit().putBoolean("paused", false).putInt("slot", i).putString("mac$i", mac).apply()
+        loadSpeed()
+        say("Selecting " + name(slot))
+        connect()
+    }
+
+    override fun swap(direction: Int) {
+        for (k in 1 until count) {
+            val i = (slot + count + direction * k) % count
+            if (address(i).isNotEmpty()) return choose(i, address(i))
+        }
+        settings()
+    }
+
+    override fun report(buttons: Int, x: Int, y: Int, wheel: Int, pan: Int) {
+        if (!connected()) return
+        val device = live ?: return
+        this.buttons = buttons
+        packet[0] = buttons.toByte()
+        packet[1] = x.toByte()
+        packet[2] = y.toByte()
+        packet[3] = wheel.toByte()
+        packet[4] = pan.toByte()
+        if (hid?.sendReport(device, 0, packet) != true) {
+            live = null
+            this.buttons = 0
+            say("Report failed · reconnect in Settings")
+        }
+    }
+
+    private fun say(status: String) {
+        message = status
+        wake()
+        touch.invalidate()
+        controls?.refresh()
+    }
+
+    fun recover() {
+        when {
+            !allowed() -> requestPermissions(permissions, 1)
+            adapter?.isEnabled == false ->
+                startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            else -> {
+                pairing = false
+                connect()
+            }
+        }
+    }
+
+    fun pair() {
+        val profile = hid ?: return startMouse()
+        if (!ready) return startMouse()
+        neutral()
+        pairing = true
+        profile.connectedDevices.forEach { profile.disconnect(it) }
+        live = null
+        say("Find this phone on the Mac, pair, then assign a slot.")
+        try {
+            startActivity(
+                Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+                    .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120)
+            )
+        } catch (e: ActivityNotFoundException) {
+            pairing = false
+            say("Use Android Bluetooth settings to pair.")
+        }
+    }
+
+    private val back = OnBackInvokedCallback { controls?.back() }
+
+    override fun settings() {
+        if (controls != null) return
+        motion.cancel()
+        wake()
+        controls = Controls(this)
+        root.addView(controls)
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(0, back)
+        touch.invalidate()
+    }
+
+    fun closeSettings() {
+        val panel = controls ?: return
+        onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
+        root.removeView(panel)
+        controls = null
+        immerse()
+        wake()
+        touch.invalidate()
+        if (pairing) {
+            pairing = false
+            connect()
+        }
+    }
+
+    private inner class Touch : View(this@Pad) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var fingers = 0
+        private var corner = false
+        private val hold = Runnable { motion.hold(fingers) }
+
+        init {
+            setBackgroundColor(Color.BLACK)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (faded || controls != null) return
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (connected() && prefs.getBoolean("border", true)) {
+                val inset = dp(2).toFloat()
+                val radius = dp(24).toFloat()
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = inset
+                paint.color = color(slot)
+                canvas.drawRoundRect(inset, inset, w - inset, h - inset, radius, radius, paint)
+            }
+            paint.style = Paint.Style.FILL
+            paint.color = 0xff9ca7ac.toInt()
+            for (i in -1..1) canvas.drawCircle(
+                w - dp(36) + i * dp(8),
+                h - dp(40),
+                dp(2).toFloat(),
+                paint,
+            )
+            if (!connected()) {
+                paint.textAlign = Paint.Align.CENTER
+                paint.textSize = dp(14).toFloat()
+                while (paint.measureText(message) > w - dp(32) && paint.textSize > dp(9)) paint
+                    .textSize -= 1f
+                canvas.drawText(message, w / 2, h / 2, paint)
+                canvas.drawText("Tap ••• for settings", w / 2, h / 2 + dp(28), paint)
+            }
+        }
+
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            wake()
+            val action = e.actionMasked
+            val nearCorner = e.x > width - dp(68) && e.y > height - dp(72)
+            if (action == MotionEvent.ACTION_DOWN) corner = nearCorner
+            if (corner) {
+                if (action == MotionEvent.ACTION_UP && nearCorner) settings()
+                return true
+            }
+            val skip = if (action == MotionEvent.ACTION_POINTER_UP) e.actionIndex else -1
+            fingers = e.pointerCount - (if (skip < 0) 0 else 1)
+            var cx = 0f
+            var cy = 0f
+            for (i in 0 until e.pointerCount) if (i != skip) {
+                cx += e.getX(i)
+                cy += e.getY(i)
+            }
+            val scale = fingers * resources.displayMetrics.density
+            cx /= scale
+            cy /= scale
+            if (action != MotionEvent.ACTION_MOVE) removeCallbacks(hold)
+            when (action) {
+                MotionEvent.ACTION_DOWN -> motion.begin(cx, cy, e.eventTime)
+                MotionEvent.ACTION_POINTER_DOWN,
+                MotionEvent.ACTION_POINTER_UP -> {
+                    motion.rebase(fingers, cx, cy)
+                    if (fingers == 3) postDelayed(hold, 550)
+                }
+                MotionEvent.ACTION_MOVE -> motion.move(fingers, cx, cy)
+                MotionEvent.ACTION_UP -> motion.end(e.eventTime)
+                MotionEvent.ACTION_CANCEL -> motion.cancel()
+            }
+            return true
+        }
+    }
+}

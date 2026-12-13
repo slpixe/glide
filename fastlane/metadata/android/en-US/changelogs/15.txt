@@ -1,0 +1,1 @@
+Glide now uses Kotlin. This preview keeps the existing Bluetooth mouse layout, slot assignments and gesture controls.

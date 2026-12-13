@@ -4,9 +4,9 @@
 
 **Use your Android phone as a Bluetooth trackpad.** Pair it with your computer, put the phone beside your keyboard and swipe with three fingers to switch computers.
 
-Native Java · Android 15+ · Bluetooth HID Device · No desktop software · No internet permission
+Native Kotlin · Android 15+ · Bluetooth HID Device · No desktop software · No internet permission
 
-
+<img src="docs/gestures.png" alt="Glide gesture guide" width="232" align="right">
 
 ## First connection
 
@@ -32,7 +32,7 @@ Glide needs a phone that supports the Bluetooth HID Device profile. Android vers
 | Swipe three fingers right or left | Next or previous assigned device |
 | Hold three fingers, or tap the corner dots | Open Settings |
 
-
+<br clear="right">
 
 ## Browser navigation
 
@@ -54,7 +54,7 @@ Pairing can make the phone discoverable for up to two minutes. Only confirm a pa
 
 ## Build
 
-Use a trusted Docker engine, OpenSSL and tar on macOS or Linux. The first build downloads the toolchain. Android resource packaging uses Google’s Linux x86-64 AAPT2 and requires amd64 emulation on ARM hosts. Compilation, gesture checks and signing run in network-disabled containers. Java and the Android SDK stay inside Docker.
+Use a trusted Docker engine, OpenSSL and tar on macOS or Linux. The first build downloads the toolchain. Android resource packaging uses Google’s Linux x86-64 AAPT2 and requires amd64 emulation on ARM hosts. Compilation, gesture checks and signing run in network-disabled containers. The Kotlin compiler, JDK and Android SDK stay inside Docker.
 
 ```sh
 ./build.sh
