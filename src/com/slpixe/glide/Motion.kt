@@ -33,6 +33,7 @@ class Motion(private val out: Output) {
     private var lastTap = -1000L
     private var peak = 0
     private var held = false
+    val dragging: Boolean get() = held
     private var done = false
     private var second = false
 
@@ -49,10 +50,9 @@ class Motion(private val out: Output) {
     }
 
     fun rebase(count: Int, a: Float, b: Float) {
-        if (count > 1 && held) {
-            release()
-            done = true
-        }
+        // A drag owns the primary button until the last finger lifts. Never
+        // use a multi-touch centroid as the origin of the next drag segment.
+        if (held && count > 1) return
         if (count > peak) {
             axis = 0
             pending = 0

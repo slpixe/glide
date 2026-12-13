@@ -760,10 +760,11 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
             "Slide" to "Move pointer",
             "Tap" to "Left click",
             "Double tap" to "Double click",
-            "Tap, then press and slide" to "Drag until lifted",
+            "Tap, then press and slide" to "Drag",
         )
         group(
             "TWO FINGERS",
+            "During a drag, add a finger then lift the first" to "Continue dragging",
             "Slide up or down" to "Scroll",
             "Slide sideways" to
                 (if (a.motion.navigation) "Left back · Right forward" else "Scroll horizontally"),

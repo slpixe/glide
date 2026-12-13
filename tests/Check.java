@@ -1,9 +1,10 @@
 package com.slpixe.glide;
 class Check implements Motion.Output {
-    int buttons,x,y,w,p,taps,swap,settings;
+    int buttons,x,y,w,p,taps,swap,settings,releases;
     public void report(int b,int u,int v,int a,int h) {
         assert Math.abs(u)<=127 && Math.abs(v)<=127;
         if (b!=0 && b!=buttons) taps+=b;
+        if (buttons == 1 && b == 0) releases++;
         buttons=b; x+=u; y+=v; w+=a; p+=h;
     }
     public void swap(int direction){swap+=direction;}
@@ -43,6 +44,29 @@ class Check implements Motion.Output {
         n.begin(0,0,2800);n.rebase(2,0,0);n.move(2,-99,3);n.cancel();n.end(2900);
         n.begin(0,0,3000);n.rebase(2,0,0);n.move(2,90,4);n.rebase(3,0,0);n.move(3,95,1);n.end(3250);
         assert nav.swap==1 && nav.taps==24;
+        Check drag = new Check();
+        Motion d = new Motion(drag);
+        d.acceleration = false;
+        d.speed = 1;
+        d.begin(10,10,4000); d.end(4050);
+        d.begin(10,10,4100); d.move(1,310,610);
+        for (int i = 1; i <= 8; i++) {
+            assert d.getDragging() && drag.buttons == 1 && drag.releases == 1;
+            d.rebase(2,160,310);
+            d.move(2,10,10);
+            d.rebase(1,10,10);
+            assert drag.x == 300*i && drag.y == 600*i;
+            d.move(1,11,11);
+            assert drag.x == 300*i+1 && drag.y == 600*i+1;
+            d.move(1,310,610);
+        }
+        d.end(9000);
+        assert drag.x == 2700 && drag.y == 5400 && drag.buttons == 0;
+        assert drag.releases == 2 && drag.taps == 2 && drag.w == 0 && drag.p == 0;
+        d.begin(10,10,10000); d.end(10050);
+        d.begin(10,10,10100); d.move(1,90,90); d.rebase(2,45,45);
+        d.cancel(); d.end(10300);
+        assert !d.getDragging() && drag.buttons == 0 && drag.releases == 4;
         System.out.println("Gesture checks passed");
     }
 }

@@ -620,6 +620,7 @@ class Pad : Activity(), Motion.Output {
                     .toString()
         }
 
+        private var dragPointer = MotionEvent.INVALID_POINTER_ID
         private var fingers = 0
         private var corner = false
         private val hold = Runnable { motion.hold(fingers) }
@@ -670,6 +671,29 @@ class Pad : Activity(), Motion.Output {
             if (corner) {
                 if (action == MotionEvent.ACTION_UP && nearCorner) settings()
                 return true
+            }
+            if (action == MotionEvent.ACTION_DOWN) dragPointer = e.getPointerId(0)
+            if (motion.dragging) {
+                // Indices can change when another finger lands or lifts. Follow
+                // the original ID until it leaves, then anchor at the survivor.
+                val density = resources.displayMetrics.density
+                when (action) {
+                    MotionEvent.ACTION_MOVE -> {
+                        val i = e.findPointerIndex(dragPointer)
+                        if (i >= 0) motion.move(1, e.getX(i) / density, e.getY(i) / density)
+                        else motion.cancel()
+                    }
+                    MotionEvent.ACTION_POINTER_UP -> {
+                        if (e.getPointerId(e.actionIndex) == dragPointer) {
+                            val i = if (e.actionIndex == 0) 1 else 0
+                            dragPointer = e.getPointerId(i)
+                            motion.rebase(1, e.getX(i) / density, e.getY(i) / density)
+                        }
+                    }
+                    MotionEvent.ACTION_UP -> motion.end(e.eventTime)
+                    MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_DOWN -> motion.cancel()
+                }
+                if (action != MotionEvent.ACTION_DOWN) return true
             }
             val skip = if (action == MotionEvent.ACTION_POINTER_UP) e.actionIndex else -1
             fingers = e.pointerCount - (if (skip < 0) 0 else 1)

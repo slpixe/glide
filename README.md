@@ -26,7 +26,8 @@ Glide needs a phone that supports the Bluetooth HID Device profile. Android vers
 | --- | --- |
 | Slide one finger | Move the pointer |
 | Tap or double tap | Click or double-click |
-| Tap, then press and slide | Drag until you lift your finger |
+| Tap, then press and slide | Drag until the last finger lifts |
+| During a drag, put another finger down before lifting the first | Continue dragging from the new position without moving the cursor during the handoff |
 | Tap with two fingers | Right-click |
 | Slide two fingers up or down | Scroll vertically |
 | Swipe two fingers left or right, then lift | Back or Forward in apps that support mouse side buttons |
