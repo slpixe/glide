@@ -1,0 +1,39 @@
+# Signing material and local settings
+*.pk8
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.crt
+*.der
+*.cer
+*.kdbx
+*.env
+.env*
+local.properties
+keystore.properties
+keys/
+signing/
+work/
+.secrets/
+# Generated Android and build files
+*.apk
+*.aab
+*.idsig
+*.class
+*.dex
+*.jar
+*.zip
+*.tmp
+*.log
+build/
+out/
+.gradle/
+# Editors and macOS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+._*

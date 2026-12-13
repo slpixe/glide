@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Glide">
+  <defs>
+    <radialGradient id="sky" cx=".74" cy=".55" r=".45" gradientTransform="translate(0 -1.65) scale(1 4)">
+      <stop stop-color="#b62980"/><stop offset=".47" stop-color="#311453"/><stop offset="1" stop-color="#09091b"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffd06e"/><stop offset=".8" stop-color="#ff259b"/>
+    </linearGradient>
+    <linearGradient id="letters" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset=".54" stop-color="#c2ffff"/><stop offset="1" stop-color="#30f5ff"/>
+    </linearGradient>
+    <linearGradient id="grid" x2="0" y2="1">
+      <stop stop-color="#b760ff"/><stop offset="1" stop-color="#261949"/>
+    </linearGradient>
+    <clipPath id="bands"><path d="M760 0h250v96H760z M760 99h250v14H760z M760 117h250v12H760z M760 134h250v10H760z M760 150h250v8H760z M760 166h250v6H760z M760 181h250v4H760z"/></clipPath>
+    <pattern id="windows" width="19" height="17" patternUnits="userSpaceOnUse">
+      <path d="M2 2h6M11 11h3" stroke="#bc68ff" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="300" fill="url(#sky)"/>
+  <path d="M583 39h3m58 36h2m57-49h2m61 41h3m262-26h3m-22 67h3m96-72h2m43 56h3M143 53h3m253 11h2" stroke="#b5a6f8" stroke-width="2"/>
+  <circle cx="886" cy="137" r="108" fill="url(#sun)" clip-path="url(#bands)"/>
+  <path d="M580 215v-42h61v-23h42v-22h28v22h16V94h25v37h21v32h36v10h18v25h117v-50h22v-44h30v34h32V77h21v49h16v30h41v-44h22v22h29v19h43v62Z" fill="#20103a"/>
+  <path d="M673 218v-53h45v21h22v-34h33v-12h23v38h32v9h21v19h61v-14h18v-23h24v18h24v-63h28v38h23v-49h31v62h26v-26h29v29h44v-10h43v50Z" fill="#0b0b20"/>
+  <path d="M746 158h18v38h-18zM781 147h9v28h-9zM981 132h17v40h-17zM1033 120h20v72h-20zM1090 155h18v38h-18z" fill="url(#windows)"/>
+  <path d="M0 215H1200V300H0Z" fill="#100d26"/>
+  <path d="M0 216H1200M0 222H1200M0 234H1200M0 254H1200M0 285H1200M887 216v84M876 216l-90 84M864 216l-180 84M852 216l-270 84M840 216l-360 84M828 216l-450 84M816 216l-540 84M804 216l-630 84M792 216L72 300M780 216L0 297M768 216L0 278M756 216L0 260M744 216L0 244M732 216L0 232M898 216l90 84M910 216l180 84M922 216l270 84M934 216l360 84M946 216l450 84M958 216l540 84M970 216l630 84M982 216l720 84" fill="none" stroke="url(#grid)" stroke-width="1.6"/>
+  <path d="M690 215h510" stroke="#fc73dd" stroke-width="2"/>
+  <g transform="translate(92 77) scale(3.05) skewX(-13)" fill="none" stroke-width="5.2" stroke="url(#letters)">
+    <path d="M36 4H8L4 8V30L8 34H36V20H22 M49 4V34H75 M87 4V34 M100 4H122L131 13V26L123 34H100V14 M173 4H144V34H173 M145 19H168"/>
+  </g>
+</svg>
