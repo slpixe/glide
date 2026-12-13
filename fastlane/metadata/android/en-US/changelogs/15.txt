@@ -1,1 +1,1 @@
-Glide now uses Kotlin. This preview keeps the existing Bluetooth mouse layout, slot assignments and gesture controls.
+Swipe two fingers left for Back or right for Forward. Turn off two-finger navigation in Settings to restore horizontal scrolling. Glide now uses Kotlin and requires Android 15 or newer.

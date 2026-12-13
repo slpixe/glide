@@ -10,7 +10,7 @@ Native Kotlin · Android 15+ · Bluetooth HID Device · No desktop software · N
 
 ## First connection
 
-1. [Build the preview](#build) and install it on your phone. The [published 1.9.1 release](https://github.com/slpixe/glide/releases/tag/v1.9.1) still supports Android 9 and uses horizontal scrolling.
+1. [Download the APK](https://github.com/slpixe/glide/releases/latest) or [build Glide](#build) and install it on your phone. For Android 9–14, use [Glide 1.9.1](https://github.com/slpixe/glide/releases/tag/v1.9.1).
 2. Turn on Bluetooth, open Glide and allow Nearby devices if prompted.
 3. Tap an empty slot and choose **Assign**. Select your computer if it appears in the paired list.
 4. For a new computer, tap **Pair a new device**. On the computer, open Bluetooth settings and select the phone. Check the pairing codes on both screens, then refresh the paired list in Glide and select the computer.
