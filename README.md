@@ -42,7 +42,7 @@ Two-finger navigation is on by default. Swipe decisively sideways and lift both 
 
 ## Switching computers
 
-Assign each computer to a slot. Wait for the border and vibration before clicking after a switch. **A** buzzes once, **B** twice, and so on. A saved slot means the device is assigned. Bluetooth cannot tell Glide whether every saved computer is online.
+Assign each computer to a slot. The slot letter and device name appear above the corner dots once Bluetooth confirms the connection. **A** buzzes once, **B** twice, and so on. A saved slot means the device is assigned. Bluetooth cannot tell Glide whether every saved computer is online.
 
 - **Order & colour** changes the swipe order and each device’s accent. The colour and speeds follow the device. The letter and buzz count follow its position.
 - **Sync speeds across devices** starts with the selected device’s pointer and scroll speeds. Switch it off to restore the individual settings.
@@ -52,7 +52,7 @@ Assign each computer to a slot. Wait for the border and vibration before clickin
 
 Glide stores assigned Bluetooth addresses and preferences in app-private storage. Device names come from Android’s paired list. The app sends mouse movement, clicks and scrolling to the connected computer. It has no analytics, accounts or internet permission.
 
-Pairing can make the phone discoverable for up to two minutes. Only confirm a pairing you recognise. Keep Glide in the foreground while using it. The idle fade hides the border and corner dots but leaves the touchscreen awake. Leave the app to let the phone sleep.
+Pairing can make the phone discoverable for up to two minutes. Only confirm a pairing you recognise. Keep Glide in the foreground while using it. The idle fade hides the border, device label and corner dots but leaves the touchscreen awake. Leave the app to let the phone sleep.
 
 ## Build
 

@@ -8,6 +8,8 @@ import android.bluetooth.BluetoothProfile.*
 import android.content.*
 import android.graphics.*
 import android.os.*
+import android.text.TextPaint
+import android.text.TextUtils
 import android.view.*
 import android.widget.FrameLayout
 import android.window.OnBackInvokedCallback
@@ -398,7 +400,9 @@ class Pad : Activity(), Motion.Output {
     private fun confirm(device: BluetoothDevice) {
         val changed = device != live
         live = device
-        say("Connected to " + name(slot))
+        val label = name(slot)
+        touch.updateLabel(label)
+        say("Connected to $label")
         if (!changed) return
         motion.cancel()
         report(0, 0, 0, 0, 0)
@@ -572,6 +576,8 @@ class Pad : Activity(), Motion.Output {
         onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
         root.removeView(panel)
         controls = null
+        // Reordering or removing another slot can change the connected slot's letter.
+        if (connected()) touch.updateLabel(name(slot))
         immerse()
         wake()
         touch.invalidate()
@@ -583,6 +589,26 @@ class Pad : Activity(), Motion.Output {
 
     private inner class Touch : View(this@Pad) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.RIGHT
+            textSize = dp(12).toFloat()
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        private var deviceLabel = ""
+
+        fun updateLabel(deviceName: String) {
+            val letter = Slots.letter(slot)
+            val title = if (deviceName == "Device $letter") "[$letter]" else "[$letter] $deviceName"
+            deviceLabel =
+                TextUtils.ellipsize(
+                        title.replace('\n', ' ').replace('\r', ' '),
+                        labelPaint,
+                        dp(156).toFloat(),
+                        TextUtils.TruncateAt.END,
+                    )
+                    .toString()
+        }
+
         private var fingers = 0
         private var corner = false
         private val hold = Runnable { motion.hold(fingers) }
@@ -595,7 +621,8 @@ class Pad : Activity(), Motion.Output {
             if (faded || controls != null) return
             val w = width.toFloat()
             val h = height.toFloat()
-            if (connected() && prefs.getBoolean("border", true)) {
+            val online = connected()
+            if (online && prefs.getBoolean("border", true)) {
                 val inset = dp(2).toFloat()
                 val radius = dp(24).toFloat()
                 paint.style = Paint.Style.STROKE
@@ -611,7 +638,10 @@ class Pad : Activity(), Motion.Output {
                 dp(2).toFloat(),
                 paint,
             )
-            if (!connected()) {
+            if (online) {
+                labelPaint.color = color(slot)
+                canvas.drawText(deviceLabel, w - dp(22), h - dp(56), labelPaint)
+            } else {
                 paint.textAlign = Paint.Align.CENTER
                 paint.textSize = dp(14).toFloat()
                 while (paint.measureText(message) > w - dp(32) && paint.textSize > dp(9)) paint
