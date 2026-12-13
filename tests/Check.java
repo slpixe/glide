@@ -67,6 +67,19 @@ class Check implements Motion.Output {
         d.begin(10,10,10100); d.move(1,90,90); d.rebase(2,45,45);
         d.cancel(); d.end(10300);
         assert !d.getDragging() && drag.buttons == 0 && drag.releases == 4;
-        System.out.println("Gesture checks passed");
+        Trial trial = new Trial(0, 3000000);
+        for (int i=0; i<100; i++) {
+            trial.move(i*10);
+            trial.submitted(i*10+(i<94 ? 2 : 7));
+        }
+        trial.submitted(999);
+        trial.move(1200); trial.submitted(1201);
+        String result = trial.result(600000, 2987500);
+        assert result.contains("102 movement reports") && result.contains("peak 101/s");
+        assert result.contains("median 2 ms") && result.contains("p95 7 ms");
+        assert result.contains("12.5 mAh");
+        assert new Trial(0,-1).result(600000,100).contains("unavailable");
+        assert new Trial(0,100).result(20,99).contains("No movement samples");
+        System.out.println("Gesture and diagnostics checks passed");
     }
 }

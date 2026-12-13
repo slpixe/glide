@@ -73,6 +73,8 @@ class Pad : Activity(), Motion.Output {
     var pairing = false
     private var buttons = 0
     private var paused = false
+    private var retry: Runnable? = null
+    private var connectionCheck: Runnable? = null
     private var active = false
     private var service: MouseService? = null
     private var registering = false
@@ -169,7 +171,10 @@ class Pad : Activity(), Motion.Output {
 
     fun removeSlot(i: Int) {
         val current = i == slot
-        if (current) neutral()
+        if (current) {
+            neutral()
+            stopAttempts()
+        }
         val edit = prefs.edit()
         val last = count - 1
         for (j in i until last) edit.copySlot(j + 1, j)
@@ -314,6 +319,7 @@ class Pad : Activity(), Motion.Output {
         override fun onServiceDisconnected(profile: Int) {
             if (service !== this) return
             service = null
+            stopAttempts()
             registering = false
             ready = false
             hid = null
@@ -331,7 +337,9 @@ class Pad : Activity(), Motion.Output {
 
     override fun onStop() {
         active = false
+        trial = null
         service = null
+        stopAttempts()
         main.removeCallbacksAndMessages(null)
         fadeQueued = false
         hid?.let { profile ->
@@ -356,6 +364,7 @@ class Pad : Activity(), Motion.Output {
                 registering = false
                 ready = ok
                 if (!ok) {
+                    stopAttempts()
                     live = null
                     motion.cancel()
                     return say("Mouse registration ended. Open Settings.")
@@ -378,7 +387,8 @@ class Pad : Activity(), Motion.Output {
                             else -> hid?.disconnect(device)
                         }
                     STATE_DISCONNECTED -> {
-                        if (device == live) {
+                        val dropped = device == live
+                        if (dropped) {
                             live = null
                             motion.cancel()
                             buttons = 0
@@ -386,7 +396,8 @@ class Pad : Activity(), Motion.Output {
                         if (connected()) return
                         if (pairing) say("Pair on the Mac, then assign a slot.")
                         else if (!matches(device)) connect()
-                        else say("Disconnected · connect in Settings")
+                        else if (dropped) reconnectAfterDrop(device)
+                        else if (retry == null) say("Disconnected · connect in Settings")
                     }
                 }
             }
@@ -405,7 +416,51 @@ class Pad : Activity(), Motion.Output {
             }
         }
 
+    private fun stopAttempts() {
+        retry?.let { main.removeCallbacks(it) }
+        connectionCheck?.let { main.removeCallbacks(it) }
+        retry = null
+        connectionCheck = null
+    }
+
+    fun disableReconnect() {
+        if (retry == null) return
+        stopAttempts()
+        say("Disconnected · connect in Settings")
+    }
+
+    // Only a lost live connection starts this sequence. Failed attempts never
+    // start their own sequence, and input is never buffered for replay.
+    private fun reconnectAfterDrop(target: BluetoothDevice) {
+        stopAttempts()
+        if (!prefs.getBoolean("reconnect", true) || paused || pairing || !active || !ready)
+            return say("Disconnected · connect in Settings")
+        val profile = hid ?: return
+        val delays = longArrayOf(1000, 4000, 10000)
+        val task = object : Runnable {
+            var attempt = 0
+
+            override fun run() {
+                if (retry !== this) return
+                if (!active || !ready || paused || pairing || hid !== profile ||
+                    !allowed() || adapter?.isEnabled != true || !matches(target) ||
+                    target.bondState != BluetoothDevice.BOND_BONDED
+                ) return disableReconnect()
+                val state = profile.getConnectionState(target)
+                if (state == STATE_CONNECTED) return confirm(target)
+                if (attempt == delays.size) return disableReconnect()
+                if (state == STATE_DISCONNECTED) profile.connect(target)
+                attempt++
+                if (retry === this) main.postDelayed(this, delays.getOrNull(attempt) ?: 9000L)
+            }
+        }
+        retry = task
+        say("Connection lost · reconnecting…")
+        main.postDelayed(task, delays[0])
+    }
+
     private fun confirm(device: BluetoothDevice) {
+        stopAttempts()
         val changed = device != live
         live = device
         val label = name(slot)
@@ -413,7 +468,8 @@ class Pad : Activity(), Motion.Output {
         say("Connected to $label")
         if (!changed) return
         motion.cancel()
-        report(0, 0, 0, 0, 0)
+        send(0, 0, 0, 0, 0, retryOnFailure = false)
+        if (live == null) return
         if (prefs.getBoolean("buzz", true)) {
             val vibrator = getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
             val pulses =
@@ -433,6 +489,7 @@ class Pad : Activity(), Motion.Output {
         val target = live ?: return
         val profile = hid ?: return
         neutral()
+        stopAttempts()
         paused = true
         prefs.edit().putBoolean("paused", true).apply()
         live = null
@@ -454,6 +511,7 @@ class Pad : Activity(), Motion.Output {
     }
 
     fun connect() {
+        stopAttempts()
         val profile = hid ?: return startMouse()
         val bluetooth = adapter ?: return startMouse()
         if (!ready || !allowed() || !bluetooth.isEnabled) return startMouse()
@@ -475,22 +533,17 @@ class Pad : Activity(), Motion.Output {
         say("Connecting to " + name(slot) + "…")
         if (profile.getConnectionState(target) == STATE_DISCONNECTED && !profile.connect(target))
             say("Connection failed · select a device to reconnect")
-        main.postDelayed(
-            {
-                if (
-                    ready &&
-                        !paused &&
-                        !pairing &&
-                        matches(target) &&
-                        !connected() &&
-                        hid === profile
-                ) {
-                    if (profile.getConnectionState(target) == STATE_CONNECTED) confirm(target)
-                    else say("No connection yet. Try connecting from the Mac.")
-                }
-            },
-            9000,
-        )
+        val check = Runnable {
+            connectionCheck = null
+            if (ready && !paused && !pairing && matches(target) && !connected() &&
+                hid === profile && allowed()
+            ) {
+                if (profile.getConnectionState(target) == STATE_CONNECTED) confirm(target)
+                else say("No connection yet. Try connecting from the Mac.")
+            }
+        }
+        connectionCheck = check
+        main.postDelayed(check, 9000)
     }
 
     fun choose(i: Int, mac: String) {
@@ -513,7 +566,10 @@ class Pad : Activity(), Motion.Output {
         settings()
     }
 
-    override fun report(buttons: Int, x: Int, y: Int, wheel: Int, pan: Int) {
+    override fun report(buttons: Int, x: Int, y: Int, wheel: Int, pan: Int) =
+        send(buttons, x, y, wheel, pan, retryOnFailure = true)
+
+    private fun send(buttons: Int, x: Int, y: Int, wheel: Int, pan: Int, retryOnFailure: Boolean) {
         // Only confirm() sets live, after matching the selected address. Slot
         // changes clear it before switching or preserve the same paired device.
         if (!ready) return
@@ -527,7 +583,12 @@ class Pad : Activity(), Motion.Output {
         if (hid?.sendReport(device, 0, packet) != true) {
             live = null
             this.buttons = 0
-            say("Report failed · reconnect in Settings")
+            // Do not loop if even the initial neutral report is rejected.
+            motion.cancel()
+            if (retryOnFailure) reconnectAfterDrop(device)
+            else say("Report failed · reconnect in Settings")
+        } else if (trial != null && (x != 0 || y != 0 || wheel != 0 || pan != 0)) {
+            trial?.submitted(SystemClock.uptimeMillis())
         }
     }
 
@@ -554,6 +615,7 @@ class Pad : Activity(), Motion.Output {
         val profile = hid ?: return startMouse()
         if (!ready) return startMouse()
         neutral()
+        stopAttempts()
         pairing = true
         profile.connectedDevices.forEach { profile.disconnect(it) }
         live = null
@@ -569,10 +631,29 @@ class Pad : Activity(), Motion.Output {
         }
     }
 
+    private var trial: Trial? = null
+    var lastTrial = ""
+        private set
+
+    private fun charge(): Int {
+        val battery = getSystemService(BatteryManager::class.java) ?: return -1
+        return if (battery.isCharging) -1
+        else battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+    }
+
+    fun startTrial() {
+        closeSettings()
+        trial = Trial(SystemClock.uptimeMillis(), charge())
+    }
+
     private val back = OnBackInvokedCallback { controls?.back() }
 
     override fun settings() {
         if (controls != null) return
+        trial?.let {
+            lastTrial = it.result(SystemClock.uptimeMillis(), charge())
+            trial = null
+        }
         motion.cancel()
         wake()
         controls = Controls(this)
@@ -672,6 +753,7 @@ class Pad : Activity(), Motion.Output {
                 if (action == MotionEvent.ACTION_UP && nearCorner) settings()
                 return true
             }
+            if (action == MotionEvent.ACTION_MOVE) trial?.move(e.eventTime)
             if (action == MotionEvent.ACTION_DOWN) dragPointer = e.getPointerId(0)
             if (motion.dragging) {
                 // Indices can change when another finger lands or lifts. Follow

@@ -262,6 +262,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
             MUTED,
         )
         toggle(opts, "Reverse scrolling", "reverse", false)
+        toggle(opts, "Reconnect after a drop", "reconnect", true)
         toggle(opts, "Connection buzzes", "buzz", true)
         toggle(opts, "Coloured border", "border", true)
         toggle(opts, "Ambient lights in Settings", "lights", true)
@@ -278,10 +279,21 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         toggle(opts, "Fade after 15 seconds", "fade", false)
         text(
             opts,
-            "Hides the border and dots until you touch the pad. The screen stays awake.",
+            "Hides the border, label and dots until you touch the pad. The screen stays awake.",
             13,
             MUTED,
         )
+        section("DIAGNOSTICS")
+        val test = block(body, false, 6, CARD, 14)
+        if (a.lastTrial.isNotEmpty()) text(test, a.lastTrial, 14, ICE)
+        text(
+            test,
+            "Use the pad, then reopen Settings for results. Timing ends at Android Bluetooth. " +
+                "For battery use, stay unplugged for at least 10 minutes.",
+            13,
+            MUTED,
+        )
+        wide(action(test, "Start trackpad test", accent, task = a::startTrial))
     }
 
     private fun editColour(i: Int) {
@@ -740,6 +752,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
                 "navigation" -> a.motion.navigation = on
                 "reverse" -> a.motion.reverse = on
                 "acceleration" -> a.motion.acceleration = on
+                "reconnect" -> if (!on) a.disableReconnect()
                 "border" -> setBorder(accent)
                 "sync",
                 "lights",

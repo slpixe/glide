@@ -1,0 +1,2 @@
+Keep a drag going by placing another finger on the trackpad before lifting the first. Glide can now retry unexpected Bluetooth drops while open. Turn this off in Settings.
+Run a local trackpad timing and battery test from Settings.

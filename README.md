@@ -47,6 +47,7 @@ Assign each computer to a slot. The slot letter and device name appear above the
 
 - **Order & colour** changes the swipe order and each device’s accent. The colour and speeds follow the device. The letter and buzz count follow its position.
 - **Sync speeds across devices** starts with the selected device’s pointer and scroll speeds. Switch it off to restore the individual settings.
+- **Reconnect after a drop** retries a lost Bluetooth connection while Glide is open, after about 1, 5 and 15 seconds. Switching slots, starting pairing, leaving Glide or turning the option off stops retries. Manual disconnects stay disconnected.
 - **Disconnect** keeps the pairing and slot. **Remove** deletes the slot from Glide and leaves the Bluetooth pairing in Android.
 
 ## Privacy and power
@@ -70,6 +71,14 @@ adb -d install -r build/Glide.apk
 ```
 
 The first build creates a local signing pair in `$XDG_DATA_HOME/glide/signing` (default `~/.local/share/glide/signing`). Set `GLIDE_KEY_DIR` to an absolute path outside the checkout to choose another location. Keep both files backed up privately. The private key is unencrypted. Use the same pair for updates to an existing installation.
+
+## Trackpad test
+
+Choose **Settings → Diagnostics → Start trackpad test**. Move continuously for several seconds, then reopen Settings and scroll to Diagnostics. Leaving the app cancels the test. Results stay in memory only.
+
+- The report count includes movement and scroll packets accepted by Android Bluetooth. Peak rate is the busiest complete one-second interval. A fast move can generate several packets.
+- Timing runs from the Android move timestamp to the first successful Bluetooth submission for that move. The median and 95th percentile exclude the radio, computer and display delay.
+- For battery comparisons, unplug first and stay unplugged. Compare runs of at least 10 minutes at the same brightness and usage. The charge counter covers the whole phone, including other apps. Some phones do not expose it.
 
 ## Troubleshooting
 
