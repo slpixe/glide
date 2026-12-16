@@ -7,7 +7,7 @@ node build.mjs
 python3 -m http.server --bind 127.0.0.1 --directory dist 8080
 ```
 
-Open <http://127.0.0.1:8080/>. The build renders the skyline from `scene.mjs`, fills the release links in `index.html` and copies `public/` into `dist/`. Cloudflare Pages builds from `website/` on `main` and serves only `dist/`. The local server does not interpret Pages’ `_headers`.
+Open <http://127.0.0.1:8080/>. The build renders the skyline from `scene.mjs`, fills the release links in `index.html` and copies `public/` into `dist/`. Asset URLs include a short hash of their contents to refresh cached files when the design changes. Cloudflare Pages builds from `website/` on `main` and serves only `dist/`. The local server does not interpret Pages’ `_headers`.
 
 For each public Android release, check the APK asset name, update `version`, `apkBytes` and `sha256` in `build.mjs` and confirm the minimum Android version in `index.html`. Check both download links against the signed release. The Bluetooth APK is the only public download. Label Wi-Fi as a private preview until both the Android app and Mac receiver are published. Keep private builds and identifying device details out of the site.
 

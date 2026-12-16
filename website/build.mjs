@@ -1,5 +1,6 @@
 // Build only this directory. Nothing from the Android build or the signing environment is public.
 import { cp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { scene } from './scene.mjs';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
@@ -21,5 +22,22 @@ const html = (await readFile('index.html', 'utf8'))
   .replaceAll('{size}', (apkBytes / 1024).toFixed(1))
   .replaceAll('{checksum}', sha256);
 if (/\{[a-z]+\}/.test(html)) throw Error('Unresolved page placeholder');
-await writeFile('dist/index.html', html);
 await writeFile('dist/night.svg', svg);
+
+// A CDN can keep the previous styles, script or share image after a deploy.
+// Version dependencies before hashing the files that reference them.
+async function versionAssets(text, files) {
+  for (const file of files) {
+    const bytes = await readFile('dist/' + file);
+    const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+    text = text.replaceAll('/' + file, '/' + file + '?v=' + digest);
+  }
+  return text;
+}
+const font = 'space-grotesk.woff2';
+const css = await readFile('dist/style.css', 'utf8');
+await writeFile('dist/style.css', await versionAssets(css, [font, 'night.svg']));
+const common = ['style.css', 'glide.svg'];
+const missing = await readFile('dist/404.html', 'utf8');
+await writeFile('dist/404.html', await versionAssets(missing, common));
+await writeFile('dist/index.html', await versionAssets(html, [...common, font, 'icon.svg', 'guide.js', 'share.png']));
