@@ -5,6 +5,7 @@ html{scroll-behavior:smooth;scroll-padding-top:2rem}
 body{margin:0;background:var(--ink);color:var(--white);font:500 17px/1.52 Space,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{width:min(1180px,87%);margin-inline:auto}
 a{color:inherit;text-underline-offset:.24em}
+details code{display:block;overflow-wrap:anywhere;color:var(--ice);margin-top:.75rem;font:500 .9rem/1.6 var(--mono)}
 a:hover{color:var(--ice)}
 :focus-visible{outline:3px solid var(--amber);outline-offset:5px}
 [hidden]{display:none!important}

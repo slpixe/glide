@@ -50,7 +50,7 @@
           <a class="button primary" href="{apk}"><svg><use href="#download"/></svg>Download APK</a>
           <a class="button secondary" href="#setup">How to pair <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="build"><a href="{release}">v{version}</a> <span>·</span> 52.7 KiB <span>·</span> Android 15+</p>
+        <p class="build"><a href="{release}">v{version}</a> <span>·</span> {size} KiB <span>·</span> Android 15+</p>
       </div>
       <figure class="product" aria-label="Glide settings preview with two computers and separate controls for pointer and scroll speed">
         <div class="phone">
@@ -129,6 +129,7 @@
     <div>
       <details><summary>Do I need a desktop app?</summary><p>Glide connects directly as a Bluetooth mouse. Your computer needs Bluetooth mouse support. You can use it offline, without a desktop app or an account.</p></details>
       <details><summary>Will my phone work?</summary><p>Glide needs Android 15 or newer and the Bluetooth HID Device profile. Support varies by phone. The <a href="{repo}/releases/tag/v1.9.1">older 1.9.1 build</a> supports Android 9–14 and uses a separate app ID.</p></details>
+      <details><summary>How can I verify the download?</summary><p>Compare the SHA-256 of your APK with the digest on the <a href="{release}">v{version} release</a>. For <b>Glide-{version}.apk</b> the expected value is <code>{checksum}</code>.</p></details>
       <details><summary>How can I tell which computer is active?</summary><p>The border colour, device name and slot letter identify your connection. Slot A buzzes once and slot B twice. Set your own colours in <b>Order &amp; colour</b>.</p></details>
       <details><summary>What stays on my phone?</summary><p>Your saved slots and preferences stay on your phone. The Bluetooth release has no internet permission or analytics. Only the connected computer receives your mouse input.</p></details>
       <details><summary>Why is the trackpad black?</summary><p>The screen gives you room to move. To hide the border, label and dots after 15 seconds of inactivity, turn on idle fade. Touch the pad to bring them back.</p></details>
