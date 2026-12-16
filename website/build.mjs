@@ -22,6 +22,7 @@ await cp('public', 'dist', { recursive: true });
 const {svg,lights} = scene();
 const html = (await readFile('index.html', 'utf8'))
   .replace('{lights}', lights)
+  .replace('{trackpad}', await readFile('trackpad.svg', 'utf8'))
   .replaceAll('{apk}', download + apk)
   .replaceAll('{mac}', download + receiver)
   .replaceAll('{apkname}', apk)

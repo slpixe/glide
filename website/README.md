@@ -13,7 +13,9 @@ For each release, check the APK and Mac ZIP filenames. Update `version`, `apkByt
 
 ## Motion
 
-`scene.mjs` generates the static skyline and a matching layer of lights. CSS animates the lights, phone edges and gesture examples. The header and gesture section share one motion setting. It respects the system preference on load, allows an override for this page and stops animation outside the viewport. No preference is stored.
+`scene.mjs` generates the static skyline and a matching layer of lights. The build inlines `trackpad.svg` so the finger and laptop cursor can share the same CSS movement and tap timing. The header and gesture section share one motion setting. It respects the system preference on load, allows an override for this page and stops animation outside the viewport. No preference is stored.
+
+Check that the finger and cursor move together and that a tap selects the folder. The phone’s dots and **View settings** open the same settings illustration. **Done**, **Back to trackpad** or Escape returns to the demo. With motion off or JavaScript disabled, a dotted trail shows the gesture.
 
 After changing the animation, check the three gesture buttons at phone and desktop widths. With reduced motion enabled, each example should still explain the final state. Use the motion button in either section to play and stop the examples, then check that both buttons agree.
 

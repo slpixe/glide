@@ -39,6 +39,30 @@ function updateVisibility() {
 updateVisibility();
 document.addEventListener('visibilitychange', updateVisibility);
 
+const pad = document.querySelector('.pad-scene');
+const settings = document.querySelector('.product');
+const changeView = document.querySelector('.preview-switch');
+const dots = pad.querySelector('button');
+const done = settings.querySelector('button');
+function showSettings(open) {
+  pad.hidden = open;
+  settings.hidden = !open;
+  changeView.querySelector('span').textContent = open ? 'Back to trackpad' : 'View settings';
+}
+changeView.hidden = dots.hidden = false;
+changeView.addEventListener('click', () => showSettings(settings.hidden));
+dots.addEventListener('click', () => {
+  showSettings(true);
+  done.focus({preventScroll:true});
+});
+done.addEventListener('click', () => {
+  showSettings(false);
+  dots.focus({preventScroll:true});
+});
+document.querySelector('.preview').addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !settings.hidden) done.click();
+});
+
 for (const button of choices) {
   button.addEventListener('click', () => {
     for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button));

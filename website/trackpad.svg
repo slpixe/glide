@@ -1,0 +1,176 @@
+<svg class="trackpad" viewBox="0 0 620 620" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#46465f"/><stop offset=".017" stop-color="#cdc4e9"/><stop offset=".068" stop-color="#4b4465"/>
+      <stop offset=".24" stop-color="#9182b9"/><stop offset=".43" stop-color="#c7c7e4"/><stop offset=".68" stop-color="#80759e"/>
+      <stop offset=".92" stop-color="#483e60"/><stop offset=".98" stop-color="#a08cbc"/><stop offset="1" stop-color="#29253c"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1="0" x2=".91" y1=".38" y2=".5">
+      <stop stop-color="#bdb5da"/><stop offset=".047" stop-color="#f6eeff"/><stop offset=".14" stop-color="#65617e"/>
+      <stop offset=".34" stop-color="#c392d4"/><stop offset=".5" stop-color="#424257"/><stop offset=".72" stop-color="#616576"/>
+      <stop offset=".87" stop-color="#c4c1ef"/><stop offset=".96" stop-color="#606783"/><stop offset="1" stop-color="#989bb7"/>
+    </linearGradient>
+    <linearGradient id="desktop" x2=".91" y2="1">
+      <stop stop-color="#14123e"/><stop offset=".41" stop-color="#34216a"/><stop offset=".84" stop-color="#140d37"/><stop offset="1" stop-color="#251355"/>
+    </linearGradient>
+    <linearGradient id="hills" x1="0" y1="0" x2=".2" y2="1">
+      <stop stop-color="#963fb1"/><stop offset=".35" stop-color="#512785"/><stop offset="1" stop-color="#180e3c"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".11" y1=".4" x2=".42" y2=".91">
+      <stop stop-color="#df7df9"/><stop offset=".17" stop-color="#8f4dff"/><stop offset=".58" stop-color="#482496"/><stop offset="1" stop-color="#251859"/>
+    </linearGradient>
+    <linearGradient id="sea" x1=".76" y1=".23" x2=".8" y2=".96">
+      <stop stop-color="#868eff"/><stop offset=".24" stop-color="#5544d8"/><stop offset=".68" stop-color="#262780"/><stop offset="1" stop-color="#11164f"/>
+    </linearGradient>
+    <linearGradient id="aqua" x2=".18" y2="1">
+      <stop stop-color="#b1fbff"/><stop offset="1" stop-color="#40b5fd"/>
+    </linearGradient>
+    <clipPath id="wallpaper"><rect x="178" y="30" width="366" height="210" rx="11"/></clipPath>
+    <radialGradient id="cast"><stop stop-color="#01000d" stop-opacity=".86"/><stop offset="1" stop-color="#060316" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edge-metal" x1="0" y1=".4" x2="1" y2=".62">
+      <stop stop-color="#958ea8"/><stop offset=".05" stop-color="#30273f"/><stop offset=".24" stop-color="#645779"/>
+      <stop offset=".56" stop-color="#343242"/><stop offset=".86" stop-color="#5d506f"/><stop offset=".97" stop-color="#8b7a9d"/><stop offset="1" stop-color="#3a354e"/>
+    </linearGradient>
+    <linearGradient id="black-glass" x1="0" y1=".2" x2=".7" y2=".57">
+      <stop stop-color="#10101c"/><stop offset=".34" stop-color="#04050b"/><stop offset=".345" stop-color="#020205"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <radialGradient id="touch-light">
+      <stop stop-color="#ecfffc"/><stop offset=".18" stop-color="#43fffc" stop-opacity=".84"/>
+      <stop offset=".53" stop-color="#2afaf2" stop-opacity=".23"/><stop offset="1" stop-color="#19e4dc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="motion-tail"><stop stop-color="#43e6ef" stop-opacity=".12"/><stop offset="1" stop-color="#80ffff" stop-opacity=".92"/></linearGradient>
+    <filter id="halo" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="5"/></filter>
+    <rect id="neon-rim" x="10" y="10" width="520" height="227" rx="23" pathLength="100"/>
+    <linearGradient id="palm" x1="0" y1=".42" x2="1" y2=".74">
+      <stop stop-color="#5aeffa"/><stop offset=".14" stop-color="#247bb2"/><stop offset=".39" stop-color="#16589f"/>
+      <stop offset=".72" stop-color="#354baf"/><stop offset=".93" stop-color="#632996"/><stop offset="1" stop-color="#af6fc1"/>
+    </linearGradient>
+    <radialGradient id="finger-light" cx=".35" cy=".27" r=".7">
+      <stop stop-color="#96f7ff"/><stop offset=".72" stop-color="#6bbdff" stop-opacity=".16"/><stop offset="1" stop-color="#349de1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="finger-line" x1="0" y1=".45" x2="1" y2=".58">
+      <stop stop-color="#88ebff"/><stop offset=".28" stop-color="#d5ffff"/><stop offset=".68" stop-color="#a9c5ff"/><stop offset="1" stop-color="#ff92f5"/>
+    </linearGradient>
+    <linearGradient id="fade-wrist" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset=".49" stop-color="white"/><stop offset=".665" stop-color="white" stop-opacity=".34"/><stop offset=".805" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="wrist" maskUnits="userSpaceOnUse" x="-100" y="-18" width="250" height="294">
+      <rect x="-100" y="-18" width="250" height="294" fill="url(#fade-wrist)"/>
+    </mask>
+    <path id="outline" d="M8 281C8 246 5 230-11 212C-28 193-34 168-46 150L-67 115Q-75 101-65 95C-57 90-45 93-36 101L-15 125Q-10 129-11 117L-14 76L-15 37L-15 13C-15 0-8-7 0-7C9-7 16 0 17 10L20 37Q23 51 23 64L25 85C28 73 36 66 46 68Q58 69 64 85C72 77 87 81 93 91Q96 96 97 104Q113 99 122 116Q129 130 128 155C128 180 120 218 111 237L111 282"/>
+    <clipPath id="hand-shape"><use href="#outline"/></clipPath>
+    <clipPath id="sweep"><rect class="move-x" x="-225" y="-90" width="225" height="105"/></clipPath>
+  </defs>
+  <!-- Screen, hinge and milled front lip. -->
+  <g transform="translate(0 -5) rotate(2 361 140)">
+    <ellipse cx="362" cy="268" rx="250" ry="23" fill="url(#cast)"/>
+    <path d="M168 252V39Q168 20 187 20H535Q554 20 554 39V252Z" fill="#0b0914" stroke="url(#bevel)" stroke-width="3"/>
+    <g clip-path="url(#wallpaper)">
+      <rect x="178" y="30" width="366" height="210" fill="url(#desktop)"/>
+      <path d="M178 80C260 143 338 27 428 60S531 84 565 88V240H178Z" fill="url(#hills)"/>
+      <path d="M178 80C260 143 338 27 428 60S531 84 565 88" stroke="#ffacd9" stroke-opacity=".57" stroke-width="1.2"/>
+      <path d="M174 87C304 187 358 41 478 101Q525 127 563 121V245H174Z" fill="url(#wave)"/>
+      <path d="M174 87C304 187 358 41 478 101Q525 127 563 121" stroke="#ffc4fe" stroke-opacity=".6"/>
+      <path d="M150 92C269 230 331 81 455 133C510 156 507 190 571 163V248H150Z" fill="#311975" opacity=".84"/>
+      <path d="M145 161C273 80 307 239 458 171Q525 142 560 100V247H145Z" fill="url(#sea)"/>
+      <path d="M145 161C273 80 307 239 458 171Q525 142 560 100" stroke="#9abeff" stroke-opacity=".74" stroke-width="1.4"/>
+      <path d="M157 186C296 123 327 271 549 153V247H157Z" fill="#161457" opacity=".66"/>
+      <path d="M125 200C271 151 373 283 554 166" stroke="#6696ff" stroke-opacity=".27"/>
+      <path d="M178 30H544V49H178Z" fill="#090724" opacity=".56"/>
+      <g fill="#f0ebff" opacity=".89">
+        <path d="M193 36h9l-1 2h-6l-1 4h5l.3-1H197l.5-1.6h5L201 44h-10Z"/>
+        <rect x="211" y="38" width="23" height="3" rx="1.5"/><rect x="241" y="38" width="14" height="3" rx="1.5" opacity=".6"/>
+        <circle cx="488" cy="40" r="2"/>
+        <path d="M497 38q5-5 10 0l-5 6Z"/>
+        <rect x="514" y="36.8" width="13" height="6" rx="1.5" fill="none" stroke="#f0ebff" stroke-width="1"/>
+        <rect x="515.5" y="38.2" width="8.5" height="3.1" rx=".5"/><path d="M529 38v3.5" stroke="#f0ebff" stroke-width="1"/>
+      </g>
+      <path d="M330 28h62v10q0 5-5 5h-52q-5 0-5-5Z" fill="#090914"/>
+      <circle cx="361" cy="36" r="2" fill="#262640"/>
+      <rect class="selection" x="425" y="65" width="71" height="62" rx="10" fill="#100c31" fill-opacity=".67" stroke="#dfd8ff" stroke-opacity=".65" stroke-width="1.3"/>
+      <g class="directory">
+        <path d="M436 86v-6q0-4 4-4h12l6 5h22q5 0 5 5v23q0 5-5 5h-39q-5 0-5-5Z" fill="#5b93e0" stroke="#9ee8ff" stroke-width="1"/>
+        <path d="M437 87h47" stroke="#d6f9ff" stroke-width="5"/>
+        <rect x="435.5" y="87" width="50" height="27" rx="4" fill="url(#aqua)" stroke="#b2f0ff" stroke-width=".8"/>
+      </g>
+      <g transform="translate(289 210)">
+        <rect x="-8" y="-6" width="160" height="28" rx="9" fill="#e7dfff" fill-opacity=".16" stroke="#e0e4ff" stroke-opacity=".22" stroke-width="1"/>
+        <rect width="16" height="16" rx="4" fill="#72b7ff"/><path d="M8 0H4Q0 0 0 4V12Q0 16 4 16H8Z" fill="#bfedff"/>
+        <rect x="21" width="16" height="16" rx="4" fill="#bd94ff"/><circle cx="29" cy="8" r="5" fill="#754ae7"/>
+        <rect x="42" width="16" height="16" rx="4" fill="#ff799e"/><path d="M48 5l6 3-6 3Z" fill="#fff5f9"/>
+        <rect x="63" width="16" height="16" rx="4" fill="#5edccd"/><path d="M67 5h8v5h-3l-3 2v-2h-2Z" fill="#e2fffa"/>
+        <rect x="84" width="16" height="16" rx="4" fill="#ffbd79"/><path d="M88 6h8m-8 4h5" stroke="white" stroke-width="1.6"/>
+        <rect x="105" width="16" height="16" rx="4" fill="#2e2861"/><path d="M109 5l3 3-3 3m4 0h4" stroke="#eaf6ff" stroke-width="1.6"/>
+        <path d="M127 0v16" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>
+        <path d="M134 3h11l-1 12h-9Z" fill="#cecefa"/><path d="M135 2h9" stroke="#fff" stroke-width="2"/>
+      </g>
+    </g>
+    <path d="M146 251h430l9 5v3q0 8-24 8H161q-24 0-24-8v-3Z" fill="url(#metal)" stroke="#25203d" stroke-width="1.5"/>
+    <path d="M138 256h445" stroke="#ebdfff" stroke-opacity=".6" stroke-width="1.2"/>
+    <path d="M322 251h78v1q0 5-6 5h-66q-6 0-6-5Z" fill="#393149"/>
+    <path d="M150 264h422" stroke="#261d38" stroke-opacity=".42"/>
+  </g>
+  <g transform="translate(251 176)">
+    <g class="move-x"><g class="move-y">
+      <circle class="click-wave" r="33" stroke="#fff" stroke-width="2.5"/>
+      <g class="arrow">
+        <path d="M0 0 32 23 18 24 25 38 17 42 10 28 0 38Z" fill="#06041d" transform="translate(1 3)" opacity=".45"/>
+        <path d="M0 0 32 23 18 24 25 38 17 42 10 28 0 38Z" stroke="#0d0929" fill="#fff" stroke-width="2.9"/>
+      </g>
+    </g></g>
+  </g>
+  <!-- Landscape trackpad, with the same slot, route and corner control as in Glide. -->
+  <g transform="matrix(.992 -.115 .16 .93 16 342)">
+    <ellipse cx="263" cy="255" rx="304" ry="52" fill="url(#cast)"/>
+    <rect x="-1" y="11" width="542" height="249" rx="35" fill="#161428" stroke="#292331" stroke-width="2.5"/>
+    <rect x="-1" y="6" width="542" height="251" rx="35" fill="url(#edge-metal)" stroke="#635672" stroke-width="1"/>
+    <path d="M19 246Q26 251 41 251H516" stroke="#cbc3e2" stroke-opacity=".48" stroke-width="1"/>
+    <path d="M68 242v16m399-16v16" stroke="#2e283f" stroke-width="4"/>
+    <rect x="86" y="-3" width="69" height="6" rx="2" fill="#635875" stroke="#a0829c" stroke-width="1"/>
+    <rect x="171" y="-3" width="38" height="6" rx="2" fill="#635875" stroke="#a0829c" stroke-width="1"/>
+    <rect width="540" height="247" rx="32" fill="#090a10" stroke="url(#bevel)" stroke-width="3"/>
+    <use href="#neon-rim" fill="url(#black-glass)"/>
+    <use href="#neon-rim" stroke="#17e5cc" stroke-opacity=".54" stroke-width="5" filter="url(#halo)"/>
+    <use href="#neon-rim" stroke="#54fbe0" stroke-width="2.4"/>
+    <use href="#neon-rim" class="trace pad-glint" stroke="#f0ffff" stroke-width="2.7" stroke-dasharray="4 96"/>
+    <circle cx="28" cy="124" r="6.2" fill="#020208" stroke="#1c1e2b" stroke-width="1.2"/>
+    <circle cx="28" cy="124" r="2" fill="#14132a"/>
+    <g fill="#56e5ca">
+      <use href="#wifi-icon" x="428" y="28" width="17" height="17" fill="none" stroke="currentColor" color="#56e5ca" stroke-width="2.2"/>
+      <text x="452" y="42" font-family="Arial,sans-serif" font-weight="500" font-size="14">[B] Laptop</text>
+    </g>
+    <g fill="#b6c1cb"><circle cx="492" cy="57" r="2.7"/><circle cx="502" cy="57" r="2.7"/><circle cx="512" cy="57" r="2.7"/></g>
+  </g>
+  <g transform="translate(178 467)">
+    <g class="slide-path">
+      <path clip-path="url(#sweep)" d="M0 0H21C86 0 151-49 199-78" stroke="url(#motion-tail)" stroke-width="3" stroke-dasharray="2 9"/>
+      <circle r="8" stroke="#52e2e6" stroke-width="2" fill="#42e2dc" fill-opacity=".22"/>
+    </g>
+    <g class="move-x"><g class="move-y">
+      <circle class="click-wave" r="46" stroke="#8efff7" stroke-width="2"/>
+      <circle r="41" fill="url(#touch-light)"/>
+      <g class="contact">
+        <circle r="24" stroke="#48fbfa" stroke-opacity=".8" stroke-width="1.7"/>
+        <circle r="16" stroke="#abffff" stroke-width="1.6" fill="#6bffff" fill-opacity=".35"/>
+        <circle r="8" fill="#ebffff"/>
+      </g>
+      <g class="reach">
+        <g class="press" mask="url(#wrist)">
+          <use href="#outline" transform="translate(4 9)" fill="#050322" opacity=".58" filter="url(#halo)"/>
+          <use href="#outline" fill="url(#palm)" fill-opacity=".95" stroke="url(#finger-line)" stroke-width="2.8"/>
+          <g clip-path="url(#hand-shape)">
+            <ellipse cx="6" cy="43" rx="22" ry="87" fill="url(#finger-light)"/>
+            <ellipse cx="-48" cy="117" rx="19" ry="50" transform="rotate(-37 -48 117)" fill="url(#finger-light)"/>
+            <ellipse cx="48" cy="91" rx="22" ry="47" fill="url(#finger-light)" opacity=".73"/>
+            <ellipse cx="82" cy="104" rx="20" ry="42" fill="url(#finger-light)" opacity=".59"/>
+            <ellipse cx="113" cy="124" rx="17" ry="36" fill="url(#finger-light)" opacity=".51"/>
+          </g>
+          <path d="M25 84Q25 94 29 111M64 85Q68 100 67 116M97 104Q101 117 100 128M-14 126Q-7 135-5 146" stroke="#c6eaff" stroke-opacity=".82" stroke-width="2.4"/>
+          <path d="M-10 15C-10 4-6 0 1 0C8 0 12 8 12 15L12 23C12 28-9 28-9 23Z" stroke="#ddffff" fill="#a2f8ff" opacity=".6" stroke-width="1.4"/>
+          <path d="M-8 42Q0 39 11 41M-5 47Q5 45 12 46M-7 79Q1 76 13 78M-5 84Q6 82 13 84" stroke="#c2ffff" stroke-width="1.2" opacity=".36"/>
+          <path d="M-2 100C15 144 14 180 37 237M44 128C56 170 57 192 62 225M80 141Q86 189 86 213" stroke="#b5edff" stroke-width="1.9" opacity=".1"/>
+        </g>
+      </g>
+    </g></g>
+  </g>
+</svg>

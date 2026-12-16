@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://glide.slpixe.com/">
   <meta property="og:image" content="https://glide.slpixe.com/share.png">
-  <meta property="og:image:alt" content="Glide’s device slots and speed controls against a neon skyline">
+  <meta property="og:image:alt" content="A finger slides across a neon-edged Android phone and the pointer selects a folder on a laptop.">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -53,6 +53,49 @@
         </div>
         <h1 id="title">Your phone.<br><em>Your trackpad.</em></h1>
         <p class="lead">Point, click and scroll from your Android phone. Swipe with three fingers to switch computers.</p>
+      </div>
+      <div class="preview">
+        <div class="pad-scene">
+          <figure aria-label="A fingertip slides across Glide’s black trackpad in landscape. The laptop pointer follows and a tap selects a folder.">
+            {trackpad}
+          </figure>
+          <button class="preview-hotspot" type="button" hidden aria-label="Open Glide settings preview" title="View settings"></button>
+        </div>
+        <figure class="product" hidden aria-label="Glide settings with a Bluetooth slot, a Wi-Fi slot and individual speed controls">
+          <div class="phone">
+            <div class="glass" aria-hidden="true">
+              <div class="status"><img src="/glide.svg" alt=""><b>Done</b></div>
+              <div class="tabs"><b>Settings<svg class="trace" viewBox="0 0 164 44" preserveAspectRatio="none"><path pathLength="100" d="M1 11 11 1H163V33L153 43H1Z"/></svg></b><b>Gestures</b></div>
+              <div class="group">Devices</div>
+              <div class="slot amber"><div class="device"><b>A</b><div>Studio<div class="route"><svg><use href="#bt"/></svg>Bluetooth</div></div><span>›</span></div></div>
+              <div class="slot mint">
+                <div class="device"><b>B</b><div>Laptop<div class="route"><svg><use href="#wifi-icon"/></svg>Wi-Fi</div></div><small>Connected</small><span>−</span></div>
+                <div class="device-actions">
+                  <div><svg viewBox="0 0 24 24"><path d="M12 2v9M6 5a9 9 0 1 0 12 0"/></svg>Disconnect</div>
+                  <div><svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4"/></svg>Reassign</div>
+                  <div><svg viewBox="0 0 24 24"><path d="M3 6h18M9 3h6M5 9l2 12h10l2-12m-9 1v7m4-7v7"/></svg>Remove</div>
+                </div>
+              </div>
+              <div class="tools"><span>＋ Add slot</span><span>Order &amp; colour</span></div>
+              <div class="group">Motion</div>
+              <div class="motion">
+                <strong>All devices</strong>
+                <div class="setting">Pointer speed <b>1.6×</b></div><div class="rail"><i></i></div>
+                <div class="setting scroll">Scroll speed <b>1.0×</b></div><div class="rail scroll"><i></i></div>
+                <div class="sync">Sync speeds across devices <b>Ⅰ <i>///</i></b></div>
+                <div class="hint">Turn off to restore individual speeds.</div>
+              </div>
+              <svg class="trace rim" viewBox="0 0 100 213" preserveAspectRatio="none"><rect x=".55" y=".55" width="98.9" height="211.9" rx="9.6" pathLength="100"/></svg>
+            </div>
+            <button class="preview-hotspot" type="button" aria-label="Done, return to the trackpad"></button>
+          </div>
+        </figure>
+        <button class="preview-switch" hidden type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
+          <span>View settings</span>
+        </button>
+      </div>
+      <div class="downloads">
         <div class="calls">
           <div>
             <a class="button primary" href="{apk}" aria-label="Download Glide {version} for Android (APK)"><svg aria-hidden="true"><use href="#download"/></svg>Android APK</a>
@@ -65,34 +108,6 @@
         </div>
         <p class="build"><a href="{release}">Release v{version} ↗</a><span>·</span><a href="#setup">How to pair ↓</a></p>
       </div>
-      <figure class="product" aria-label="Glide settings with a Bluetooth slot, a Wi-Fi slot and individual speed controls">
-        <div class="phone">
-          <div class="glass" aria-hidden="true">
-            <div class="status"><img src="/glide.svg" alt=""><b>Done</b></div>
-            <div class="tabs"><b>Settings<svg class="trace" viewBox="0 0 164 44" preserveAspectRatio="none"><path pathLength="100" d="M1 11 11 1H163V33L153 43H1Z"/></svg></b><b>Gestures</b></div>
-            <div class="group">Devices</div>
-            <div class="slot amber">
-              <div class="device"><b>A</b><div>Studio<div class="route"><svg><use href="#bt"/></svg>Bluetooth</div></div><small>Connected</small><span>−</span></div>
-              <div class="device-actions">
-                <div><svg viewBox="0 0 24 24"><path d="M12 2v9M6 5a9 9 0 1 0 12 0"/></svg>Disconnect</div>
-                <div><svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4"/></svg>Reassign</div>
-                <div><svg viewBox="0 0 24 24"><path d="M3 6h18M9 3h6M5 9l2 12h10l2-12m-9 1v7m4-7v7"/></svg>Remove</div>
-              </div>
-            </div>
-            <div class="slot mint"><div class="device"><b>B</b><div>Laptop<div class="route"><svg><use href="#wifi-icon"/></svg>Wi-Fi</div></div><span>›</span></div></div>
-            <div class="tools"><span>＋ Add slot</span><span>Order &amp; colour</span></div>
-            <div class="group">Motion</div>
-            <div class="motion">
-              <strong>All devices</strong>
-              <div class="setting">Pointer speed <b>1.6×</b></div><div class="rail"><i></i></div>
-              <div class="setting scroll">Scroll speed <b>1.0×</b></div><div class="rail scroll"><i></i></div>
-              <div class="sync">Sync speeds across devices <b>Ⅰ <i>///</i></b></div>
-              <div class="hint">Turn off to restore individual speeds.</div>
-            </div>
-            <svg class="trace rim" viewBox="0 0 100 213" preserveAspectRatio="none"><rect x=".55" y=".55" width="98.9" height="211.9" rx="9.6" pathLength="100"/></svg>
-          </div>
-        </div>
-      </figure>
     </div>
   </section>
   <section id="gestures" class="wrap panel">
