@@ -40,3 +40,15 @@ out/
 /rules.pro
 /check/
 /classes/
+
+# Android packaging in the monorepo
+/android/classes/
+/android/check/
+/android/rules.pro
+/android/resources.zip
+/android/*.dex
+# macOS and website builds
+/macos/.build/
+/macos/dist/
+/website/dist/
+node_modules/

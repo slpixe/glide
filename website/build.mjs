@@ -4,22 +4,34 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { scene } from './scene.mjs';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
-const version = '1.10.4';
-const apkBytes = 53924;
-const sha256 = '7eaad99d585b17cd431d86aba6b361f3c1b29be90a5f357ed1f9e389933152fa';
-if (!/^[a-f0-9]{64}$/.test(sha256)) throw Error('Invalid release checksum');
+const version = '1.11.0';
+const apkBytes = 74404;
+const receiverBytes = 261976;
+const sha256 = 'c558ca6e31e52e4e1a48bbe65dc5132f2eca0eb9c9e944da0ffabe8046faebab';
+const receiverSha256 = 'ce75055f8040bcab18ef4802029fbcdcbbfc0249d8f73571dd4f299349353141';
+for (const digest of [sha256, receiverSha256]) {
+  if (!/^[a-f0-9]{64}$/.test(digest)) throw Error('Invalid release checksum');
+}
 const repo = 'https://github.com/slpixe/glide';
+const download = repo + '/releases/download/v' + version + '/';
+const apk = 'Glide-' + version + '.apk';
+const receiver = 'Glide-Receiver-' + version + '-arm64.zip';
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist');
 await cp('public', 'dist', { recursive: true });
 const {svg,lights} = scene();
 const html = (await readFile('index.html', 'utf8'))
   .replace('{lights}', lights)
-  .replaceAll('{apk}', repo + '/releases/download/v' + version + '/Glide-' + version + '.apk')
+  .replaceAll('{apk}', download + apk)
+  .replaceAll('{mac}', download + receiver)
+  .replaceAll('{apkname}', apk)
+  .replaceAll('{macname}', receiver)
   .replaceAll('{release}', repo + '/releases/tag/v' + version)
   .replaceAll('{repo}', repo)
   .replaceAll('{version}', version)
   .replaceAll('{size}', (apkBytes / 1024).toFixed(1))
+  .replaceAll('{macsize}', (receiverBytes / 1024).toFixed(1))
+  .replaceAll('{macchecksum}', receiverSha256)
   .replaceAll('{checksum}', sha256);
 if (/\{[a-z]+\}/.test(html)) throw Error('Unresolved page placeholder');
 await writeFile('dist/night.svg', svg);

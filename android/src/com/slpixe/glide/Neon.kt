@@ -196,6 +196,28 @@ internal class Glyph(label: String, hue: Int, size: Int) : Artwork() {
         pen.setStrokeCap(Paint.Cap.ROUND)
         pen.setStrokeJoin(Paint.Join.ROUND)
         when (label) {
+            "Bluetooth" -> {
+                path.moveTo(5f, 6f)
+                path.lineTo(17.5f, 17f)
+                path.lineTo(11.5f, 22f)
+                path.lineTo(11.5f, 2f)
+                path.lineTo(17.5f, 7f)
+                path.lineTo(5f, 18f)
+            }
+            "Wi-Fi" -> {
+                for (r in 6..16 step 5) {
+                    path.addArc(12f - r, 20f - r, 12f + r, 20f + r, 230f, 80f)
+                }
+                path.addCircle(12f, 19f, .9f, Path.Direction.CW)
+            }
+            "Tailscale" -> {
+                path.addCircle(12f, 5f, 2.8f, Path.Direction.CW)
+                path.addCircle(4.5f, 18.5f, 2.8f, Path.Direction.CW)
+                path.addCircle(19.5f, 18.5f, 2.8f, Path.Direction.CW)
+                line(10.6f, 7.5f, 5.9f, 16f)
+                line(13.4f, 7.5f, 18.1f, 16f)
+                line(7.3f, 18.5f, 16.7f, 18.5f)
+            }
             "Colour" -> {
                 path.moveTo(12f, 2f)
                 path.lineTo(18f, 10f)

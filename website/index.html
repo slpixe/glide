@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09091b">
   <title>Glide — Turn your Android phone into a trackpad</title>
-  <meta name="description" content="Point, click, scroll and switch computers with your Android phone. Download Glide for Bluetooth or explore the Wi-Fi preview for Mac.">
+  <meta name="description" content="Turn your Android phone into a Bluetooth or Wi-Fi trackpad. Download Glide for Android and the optional Glide Receiver for Mac.">
   <link rel="canonical" href="https://glide.slpixe.com/">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <meta property="og:title" content="Glide · Your phone. Your trackpad.">
-  <meta property="og:description" content="Switch computers with a three-finger swipe. Bluetooth is available now and Wi-Fi for Mac is in testing.">
+  <meta property="og:description" content="Point, click and scroll over Bluetooth or Wi-Fi. Switch computers with a three-finger swipe.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://glide.slpixe.com/">
   <meta property="og:image" content="https://glide.slpixe.com/share.png">
@@ -25,6 +25,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="laptop" viewBox="0 0 24 24"><path d="M4 16V5h16v11M2 17h20l-1.5 2.5h-17ZM12 8v6m-3-3 3 3 3-3"/></symbol>
   <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .9a11.3 11.3 0 0 0-3.57 22c.57.1.77-.25.77-.55v-2.11c-3.14.68-3.8-1.33-3.8-1.33-.52-1.3-1.26-1.65-1.26-1.65-1.03-.7.08-.69.08-.69 1.13.08 1.73 1.17 1.73 1.17 1.01 1.73 2.65 1.23 3.3.95.11-.73.4-1.23.72-1.51-2.51-.29-5.15-1.26-5.15-5.59 0-1.23.44-2.24 1.16-3.03-.11-.28-.5-1.43.11-2.99 0 0 .95-.3 3.11 1.16a10.8 10.8 0 0 1 5.66 0c2.16-1.46 3.1-1.16 3.1-1.16.62 1.56.23 2.71.12 2.99a4.35 4.35 0 0 1 1.16 3.03c0 4.34-2.65 5.3-5.17 5.58.41.36.77 1.04.77 2.1v3.08c0 .3.2.66.78.55A11.3 11.3 0 0 0 12 .9Z"/></symbol>
   <symbol id="bt" viewBox="0 0 24 24"><path d="m6 6 11 11-5 5V2l5 5L6 18"/></symbol>
   <symbol id="wifi-icon" viewBox="0 0 24 24"><path d="M1.7 7.74a16 16 0 0 1 20.6 0M4.93 11.57a11 11 0 0 1 14.14 0M8.14 15.4a6 6 0 0 1 7.72 0"/><circle cx="12" cy="19" r=".9"/></symbol>
@@ -48,17 +49,23 @@
       <div class="intro">
         <div class="eyebrow">
           <a href="#bluetooth"><svg aria-hidden="true"><use href="#bt"/></svg>Bluetooth</a>
-          <a href="#wifi"><svg aria-hidden="true"><use href="#wifi-icon"/></svg>Wi-Fi <span>Preview</span></a>
+          <a href="#wifi"><svg aria-hidden="true"><use href="#wifi-icon"/></svg>Wi-Fi</a>
         </div>
         <h1 id="title">Your phone.<br><em>Your trackpad.</em></h1>
         <p class="lead">Point, click and scroll from your Android phone. Swipe with three fingers to switch computers.</p>
         <div class="calls">
-          <a class="button primary" href="{apk}"><svg><use href="#download"/></svg>Download APK</a>
-          <a class="button secondary" href="#setup">How to pair <span aria-hidden="true">↓</span></a>
+          <div>
+            <a class="button primary" href="{apk}" aria-label="Download Glide {version} for Android (APK)"><svg aria-hidden="true"><use href="#download"/></svg>Android APK</a>
+            <p>Android 15+ · {size} KiB</p>
+          </div>
+          <div>
+            <a class="button secondary" href="{mac}" aria-label="Download Glide Receiver {version} for Mac (ZIP, Apple silicon)"><svg aria-hidden="true"><use href="#laptop"/></svg>Mac receiver</a>
+            <p>macOS 15+ · Apple silicon</p>
+          </div>
         </div>
-        <p class="build"><a href="{release}">Bluetooth v{version}</a> <span>·</span> {size} KiB <span>·</span> Android 15+</p>
+        <p class="build"><a href="{release}">Release v{version} ↗</a><span>·</span><a href="#setup">How to pair ↓</a></p>
       </div>
-      <figure class="product" aria-label="Glide preview with a Bluetooth slot, a Wi-Fi slot and individual speed controls">
+      <figure class="product" aria-label="Glide settings with a Bluetooth slot, a Wi-Fi slot and individual speed controls">
         <div class="phone">
           <div class="glass" aria-hidden="true">
             <div class="status"><img src="/glide.svg" alt=""><b>Done</b></div>
@@ -95,7 +102,7 @@
     </div>
     <h2>One, two, three fingers.</h2>
     <div class="guide">
-      <div class="choices" role="group" aria-label="Choose a gesture to preview">
+      <div class="choices" role="group" aria-label="Choose a gesture">
         <button data-mode="move" aria-pressed="true"><strong>Move the pointer</strong><span>Slide one finger. Tap to click.</span></button>
         <button data-mode="scroll" aria-pressed="false"><strong>Scroll a page</strong><span>Slide two fingers up or down.</span></button>
         <button data-mode="switch" aria-pressed="false"><strong>Switch computers</strong><span>Swipe three fingers left or right.</span></button>
@@ -130,7 +137,7 @@
         <div><dt>Drag</dt><dd>Tap, then press and slide. For more room, put another finger down before lifting the first.</dd></div>
         <div><dt>Back or forward</dt><dd>Swipe two fingers left or right, then lift. Requires an app that supports mouse side buttons.</dd></div>
         <div><dt>Horizontal scroll</dt><dd>Turn off two-finger navigation in Settings, then slide sideways with two fingers.</dd></div>
-        <div><dt>Settings</dt><dd>Hold three fingers still or tap the corner dots.</dd></div>
+        <div><dt>Settings</dt><dd>Hold three fingers still or tap the dots in the top-right corner.</dd></div>
       </dl>
     </details>
   </section>
@@ -139,7 +146,7 @@
     <h2>Two ways to connect.</h2>
     <div class="connections">
       <article id="bluetooth">
-        <h3><svg aria-hidden="true"><use href="#bt"/></svg>Bluetooth <span>Available now</span></h3>
+        <h3><svg aria-hidden="true"><use href="#bt"/></svg>Bluetooth <span>Direct</span></h3>
         <p>Glide acts as a Bluetooth mouse. No desktop app or Wi-Fi required.</p>
         <ol class="steps">
           <li><a href="{apk}">Install the APK</a> on Android 15 or newer. Open Glide and allow Nearby devices.</li>
@@ -148,23 +155,31 @@
         </ol>
       </article>
       <article id="wifi">
-        <h3><svg aria-hidden="true"><use href="#wifi-icon"/></svg>Wi-Fi <span>Preview</span></h3>
-        <p>Keep Bluetooth in one slot and use Wi-Fi in another. Switch between them with the same three-finger swipe.</p>
-        <p>The preview pairs Glide with a small menu-bar app called <b>Glide Receiver</b> on Apple silicon Macs running macOS 15 or later.</p>
-        <p>Connect on the same local network or use <b>Tailscale</b> across networks. Compare the pairing code on both screens to approve a Mac.</p>
-        <p class="availability">Wi-Fi and Glide Receiver are in private testing. The public APK includes Bluetooth only.</p>
+        <h3><svg aria-hidden="true"><use href="#wifi-icon"/></svg>Wi-Fi <span>Mac receiver</span></h3>
+        <p>Connect the same Android app to an Apple silicon Mac running macOS 15 or later. Use your local network or Tailscale.</p>
+        <ol class="steps">
+          <li>Unzip <a href="{mac}">Glide Receiver</a> on your Mac and move it to Applications. Open it and allow Accessibility and Local Network access.</li>
+          <li>On the same private network, choose <b>Pair phone</b> on the Mac. In Glide, tap an empty slot and choose <b>Assign → Wi-Fi Mac</b>.</li>
+          <li>Select the receiver ID. If all eight digits match on both screens, tap <b>Codes match</b> on Android and <b>Allow phone</b> on the Mac.</li>
+        </ol>
+        <p class="mac-note">The Mac app is ad-hoc signed and hasn’t been notarised by Apple. See the <a href="{repo}/blob/v{version}/macos/README.md#before-opening-the-receiver">installation guide</a> if macOS shows a warning.</p>
       </article>
     </div>
   </section>
   <section class="wrap panel faq" id="questions">
     <div><div class="caption">FAQ</div><h2>Good to know.</h2></div>
     <div>
-      <details><summary>Do I need a desktop app?</summary><p>Bluetooth works offline with a computer that supports a Bluetooth mouse. For the <a href="#wifi">Wi-Fi preview</a>, Glide Receiver runs on each Mac you want to control.</p></details>
-      <details><summary>Can I use Bluetooth and Wi-Fi together?</summary><p>In the preview, you can give each slot its own connection type, even for the same Mac. Only the selected computer receives input. The <a href="{release}">v{version} download</a> uses Bluetooth.</p></details>
-      <details><summary>Will my phone work?</summary><p>The public APK needs Android 15 or newer and the Bluetooth HID Device profile. Support varies by phone. The <a href="{repo}/releases/tag/v1.9.1">older 1.9.1 build</a> supports Android 9–14 and uses a separate app ID.</p></details>
-      <details><summary>How can I verify the download?</summary><p>Compare the SHA-256 of your APK with the digest on the <a href="{release}">v{version} release</a>. For <b>Glide-{version}.apk</b> the expected value is <code>{checksum}</code>.</p></details>
+      <details><summary>Do I need a desktop app?</summary><p>Bluetooth works directly with a computer that supports a Bluetooth mouse. For <a href="#wifi">Wi-Fi</a>, keep Glide Receiver running on each Mac you want to control. You can close its window and reopen it from the G in the menu bar.</p></details>
+      <details><summary>Can I use Bluetooth and Wi-Fi together?</summary><p>Yes. Save each connection in its own slot, even for the same Mac. Swipe with three fingers to switch. Only the selected computer receives input.</p></details>
+      <details><summary>Can I use Tailscale across networks?</summary><p>Yes. Direct Wi-Fi needs the same private IPv4 subnet. For Tailscale, connect both devices to the same tailnet. Turn on <b>Allow Tailscale connections</b> in Glide Receiver before choosing <b>Pair phone</b>. In Glide, choose <b>Assign → Wi-Fi Mac</b> and enter the Tailscale address shown on the Mac. Compare the codes as usual.</p></details>
+      <details><summary>Will my phone work?</summary><p>Glide requires Android 15 or newer. Bluetooth slots also need the Bluetooth HID Device profile. A phone without that profile can still use Wi-Fi. The <a href="{repo}/releases/tag/v1.9.1">older 1.9.1 build</a> supports Android 9–14 and uses a separate app ID.</p></details>
+      <details><summary>How can I verify my download?</summary>
+        <p>Compare the SHA-256 of the file with the value below or on the <a href="{release}">v{version} release</a>.</p>
+        <p class="digest"><b>{apkname}</b> · {size} KiB<code>{checksum}</code></p>
+        <p class="digest"><b>{macname}</b> · {macsize} KiB<code>{macchecksum}</code></p>
+      </details>
       <details><summary>How can I tell which computer is active?</summary><p>The border colour, device name and slot letter identify your connection. Slot A buzzes once and slot B twice. Set your own colours in <b>Order &amp; colour</b>.</p></details>
-      <details><summary>What stays on my phone?</summary><p>Glide stores your slots and preferences on your phone. The Bluetooth release has no internet permission. The Wi-Fi preview uses the network to find and connect to your paired Mac. Neither version collects analytics.</p></details>
+      <details><summary>What stays on my phone?</summary><p>Glide stores your slots, preferences and encrypted Wi-Fi pairing credentials on your phone. It uses network access to find and connect to receivers. Bluetooth works offline. Glide and Glide Receiver collect no analytics.</p></details>
       <details><summary>Why is the trackpad black?</summary><p>The screen gives you room to move. To hide the border, label and dots after 15 seconds of inactivity, turn on idle fade. Touch the pad to bring them back.</p></details>
       <details><summary>Where can I report an issue?</summary><p>Use <a href="{repo}/issues">GitHub Issues</a>. Include your Android version, computer operating system and steps to reproduce the problem. Remove identifying details from screenshots.</p></details>
     </div>

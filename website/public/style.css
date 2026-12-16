@@ -15,7 +15,7 @@ img{display:block;max-width:100%}
 .skip{position:fixed;top:0;transform:translateY(-110%);left:3%;background:var(--ink);padding:.6em;z-index:5}
 .skip:focus{transform:none}
 header{position:relative;z-index:2;background:#09091bf2}
-.bar,nav,.github,.button,.calls,.eyebrow,.caption{display:flex;align-items:center}
+.bar,nav,.github,.button,.eyebrow,.caption{display:flex;align-items:center}
 .bar{min-height:86px;justify-content:space-between;font-size:.93rem;gap:20px}
 .bar a,.button{text-decoration:none}
 nav{gap:clamp(22px,3vw,45px);font-weight:600;color:#cccbe6}
@@ -61,24 +61,27 @@ header .bar{border-bottom:1px solid #9791db30}
 .eyebrow a{display:flex;align-items:center;gap:9px;min-height:32px;text-decoration:none}
 .eyebrow a+a{color:#dbc3ff}
 .eyebrow a+a:before{content:"";width:1px;height:16px;background:#514478;margin-right:10px;transform:skew(-18deg)}
-.eyebrow span,.connections h3 span{font:600 .73rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--tone,#e1caff);background:#261b44;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);padding:6px 9px}
+.connections h3 span{font:600 .73rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--tone,#e1caff);background:#261b44;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);padding:6px 9px}
 .eyebrow a:hover{color:white;text-shadow:0 0 16px currentColor}
 .eyebrow svg:not([hidden]){width:21px;height:21px;stroke-width:2.2}
 h1,h2,h3,p,figure,dl,ol,dd{margin:0}
 h1{font-size:clamp(58px,6.35vw,91px);line-height:1.02;font-weight:700;letter-spacing:-.073em}
 h1 em{font-style:normal;color:var(--ice);background:linear-gradient(112deg,#ddffff 0%,#5bf7fc 47%,#23dff8);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.lead{font-size:clamp(19px,1.54vw,22px);letter-spacing:-.018em;line-height:1.52;color:#c8c8e4;margin:26px 0 35px;max-width:23em;text-wrap:pretty}
-.calls{gap:16px}
+.lead{font-size:clamp(19px,1.54vw,22px);letter-spacing:-.018em;line-height:1.52;color:#c8c8e4;margin:26px 0 30px;max-width:23em;text-wrap:pretty}
+.calls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:420px}
+.calls>div{min-width:0;text-align:center}
+.calls p{margin:9px 0 0;font-size:.855rem;color:#c0c0de;line-height:1.4;text-wrap:balance}
 .button{font-size:17px;line-height:1.25;justify-content:center;gap:12px;font-weight:700;padding:18px 26px;position:relative;min-height:60px;isolation:isolate;background:var(--ice);color:var(--ink);transition:background .2s,transform .2s;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
 .button:hover,.button:focus-visible{background:white;color:var(--ink);transform:translateY(-2px)}
 .button:focus-visible{outline-offset:-6px;outline-color:var(--pink)}
 .primary:after{content:"";position:absolute;border-inline:2px solid #073040;width:2px;height:8px;bottom:4px;right:16px;transform:skew(-31deg)}
 .secondary{background:#69618e;color:#f4f4ff}
 .secondary:before{content:"";position:absolute;inset:1px;clip-path:inherit;background:#12122b;z-index:-1}
-.secondary span{font-weight:500;color:var(--ice);font-size:1.1em}
+.secondary svg:not([hidden]){color:#d3afff}
 .secondary:hover,.secondary:focus-visible{color:var(--ice);background:var(--ice)}
-.build{display:flex;gap:13px;color:#a8a9ca;letter-spacing:.02em;font-size:.835rem;margin-top:18px;text-transform:none;font-weight:400}
+.build{display:flex;justify-content:center;gap:13px;max-width:420px;color:#a8a9ca;letter-spacing:.02em;font-size:.835rem;margin-top:18px;text-transform:none;font-weight:400}
 .build a{text-decoration:none}
+.build a:hover{text-decoration:underline}
 .build span{color:var(--violet)}
 /* The preview is typeset in units of the phone's width. */
 .product{position:relative;justify-self:center;transform:translateX(6%);width:clamp(255px,20vw,303px);perspective:1550px}
@@ -223,10 +226,10 @@ h3{font-size:1.4rem;letter-spacing:-.04em}
 .steps{list-style:none;counter-reset:step;margin-top:18px;padding:0}
 .steps li{position:relative;padding-left:40px;counter-increment:step}
 .steps li+li{margin-top:16px}
-.steps li:before{content:"0"counter(step);position:absolute;left:0;top:.34em;font:600 .97rem/1.2 var(--mono);color:var(--ice)}
+.steps li:before{content:"0"counter(step);position:absolute;left:0;top:.34em;font:600 .97rem/1.2 var(--mono);color:var(--tone)}
 .connections p{margin-top:16px}
 .connections p,.steps li{line-height:1.58;text-wrap:pretty}
-.connections .availability{border-inline-start:2px solid #aa78f5;padding-left:16px;color:#dbc8f8;font-size:.95em}
+.connections .mac-note{border-inline-start:2px solid #aa78f5;padding-left:16px;color:#dbc8f8;font-size:.95em}
 .connections b,.steps b,details b{color:var(--white)}
 .panel a{color:var(--ice)}
 .faq{display:grid;grid-template-columns: .92fr 1.3fr;gap:6%}
@@ -238,6 +241,7 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:"+";color:var(--ice);font:400 1.6rem var(--mono)}
 details[open] summary:after{content:"−"}
 details p{margin:0}
+.digest{margin-top:18px;overflow-wrap:anywhere}
 dl>div{display:grid;grid-template-columns:1fr 2.1fr;padding:12px 0;gap:15px}
 footer{border-top:1px solid var(--line);color:var(--mid)}
 footer .bar{gap:32px;min-height:110px}
@@ -257,6 +261,7 @@ footer span{margin-right:auto}
   .wrap{width:91%}
   .button{font-size:16px;padding:15px;min-height:55px}
   .calls{gap:10px}
+  .calls p{font-size:.8rem}
   .intro .lead{font-size:18px}
   h1{font-size:6.95vw}
   .product{width:228px}
@@ -280,7 +285,8 @@ footer span{margin-right:auto}
   nav .github svg:last-child{display:none}
   .stage{display:flex;flex-direction:column;align-items:center;gap:50px;padding:57px 0 62px}
   .intro{text-align:center}
-  .eyebrow,.build,.calls{justify-content:center}
+  .eyebrow{justify-content:center}
+  .build,.calls{margin-inline:auto}
   .eyebrow{font-size:.72rem;margin-bottom:19px}
   .intro .lead{margin:19px auto 26px;max-width:24em;font-size:clamp(16px,4.4vw,19px)}
   .build{font-size:.77rem;margin-top:16px}
@@ -297,7 +303,6 @@ footer span{margin-right:auto}
   .guide-head .motion-toggle{font-size:.79rem}
   .guide-head{gap:16px}
   .eyebrow a{gap:7px}
-  .eyebrow span{font-size:.68rem}
   .eyebrow a+a:before{margin-right:7px}
   .eyebrow{gap:12px}
   .guide{margin:23px 0 8px}
@@ -320,7 +325,8 @@ footer span{margin-right:auto}
   nav{gap:12px}
   .bar{gap:10px}
   .eyebrow{letter-spacing:.06em}
-  .button{font-size:15px;gap:8px;padding:14px 15px}
+  .button{font-size:15px;gap:8px;padding:14px 10px}
+  .calls p{font-size:clamp(.715rem,3.48vw,.825rem);letter-spacing:-.01em}
   .build{gap:8px;font-size:.72rem;letter-spacing:0}
   .primary:after{display:none}
   .motion-toggle{min-width:32px}

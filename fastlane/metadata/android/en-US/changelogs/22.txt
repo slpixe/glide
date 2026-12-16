@@ -1,0 +1,3 @@
+Use Bluetooth and Wi-Fi in separate slots. Glide Receiver for Apple silicon Macs supports local Wi-Fi and existing Tailscale connections. Pair by comparing the eight-digit code on both screens.
+
+The connected device and Settings dots moved to the top right. Each slot now shows a connection icon.

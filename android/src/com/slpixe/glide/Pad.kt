@@ -47,6 +47,9 @@ class Pad : Activity(), Motion.Output {
     val motion = Motion(this)
     private val main = Handler(Looper.getMainLooper())
     private val packet = ByteArray(5)
+    private val wifi = WifiSession(this)
+    private var pairOnReady = false
+    private var requestWifiFor = -1
     private lateinit var root: FrameLayout
     private lateinit var touch: Touch
     private var controls: Controls? = null
@@ -112,6 +115,25 @@ class Pad : Activity(), Motion.Output {
 
     fun address(i: Int) = prefs.getString("mac$i", "").orEmpty()
 
+    fun isWifi(i: Int = slot) = address(i).startsWith("wifi:")
+
+    fun routeName(i: Int): String {
+        val id = address(i)
+        if (!id.startsWith("wifi:")) return "Bluetooth"
+        return if (prefs.getString("ip:$id", "")?.startsWith("100.") == true) "Tailscale" else "Wi-Fi"
+    }
+
+    fun lanAllowed() = Build.VERSION.SDK_INT < 37 ||
+        checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK) == 0
+
+    fun setupWifi(i: Int) {
+        if (lanAllowed()) controls?.showWifi(i)
+        else {
+            requestWifiFor = i
+            requestPermissions(arrayOf(android.Manifest.permission.ACCESS_LOCAL_NETWORK), 2)
+        }
+    }
+
     fun color(i: Int) = prefs.getInt("color$i", colors[i % colors.size])
 
     fun addSlot() {
@@ -143,6 +165,7 @@ class Pad : Activity(), Motion.Output {
     fun name(i: Int): String {
         val mac = address(i)
         if (mac.isEmpty()) return "Empty slot"
+        if (mac.startsWith("wifi:")) return prefs.getString("name:$mac", "Mac") ?: "Mac"
         if (allowed()) {
             val device = adapter?.getRemoteDevice(mac)
             val label = device?.alias ?: device?.name
@@ -174,8 +197,10 @@ class Pad : Activity(), Motion.Output {
         if (current) {
             neutral()
             stopAttempts()
+            wifi.stop()
         }
         val edit = prefs.edit()
+        WifiStore.forget(edit, address(i))
         val last = count - 1
         for (j in i until last) edit.copySlot(j + 1, j)
         edit.remove("color$last").remove("mac$last").remove("speed$last").remove("scroll$last")
@@ -187,18 +212,14 @@ class Pad : Activity(), Motion.Output {
             live = null
             pairing = false
             say("Slot removed")
-            if (ready)
-                hid?.let { profile ->
-                    val devices = profile.connectedDevices
-                    if (devices.isEmpty()) connect() else devices.forEach { profile.disconnect(it) }
-                }
+            if (address(slot).isNotEmpty() || ready) connect()
         } else controls?.refresh()
         touch.invalidate()
     }
 
     private fun matches(device: BluetoothDevice?) = device?.address == address(slot)
 
-    fun connected() = ready && matches(live)
+    fun connected() = wifi.online || (ready && matches(live))
 
     fun allowed() = permissions.all { checkSelfPermission(it) == 0 }
 
@@ -237,13 +258,14 @@ class Pad : Activity(), Motion.Output {
     override fun onStart() {
         super.onStart()
         active = true
-        if (boot && !allowed()) requestPermissions(permissions, 1)
+        if (boot && !isWifi() && adapter != null && !allowed()) requestPermissions(permissions, 1)
         boot = false
         if (paused || address(slot).isEmpty()) settings()
     }
 
     override fun onResume() {
         super.onResume()
+        controls?.refresh()
         startMouse()
     }
 
@@ -253,11 +275,28 @@ class Pad : Activity(), Motion.Output {
         result: IntArray,
     ) {
         super.onRequestPermissionsResult(request, names, result)
+        if (request == 2) {
+            val pending = requestWifiFor
+            requestWifiFor = -1
+            if (!lanAllowed()) {
+                say("Allow Local network in App info to use Wi-Fi.")
+                controls?.wifiDenied()
+                return
+            }
+            if (pending in 0 until count) controls?.showWifi(pending)
+        }
+        controls?.refresh()
         startMouse()
     }
 
     private fun startMouse() {
         if (!active) return
+        if (isWifi() && !pairing) {
+            closeBluetooth()
+            if (paused) return say("Disconnected · choose Connect to resume")
+            wifi.connect()
+            return
+        }
         val bluetooth = adapter ?: return say("Bluetooth unavailable")
         if (!allowed()) return say("Allow Nearby devices, then retry")
         if (!bluetooth.isEnabled) return say("Turn Bluetooth on, then retry")
@@ -335,16 +374,11 @@ class Pad : Activity(), Motion.Output {
         buttons = 0
     }
 
-    override fun onStop() {
-        active = false
-        trial = null
+    private fun closeBluetooth() {
         service = null
-        stopAttempts()
-        main.removeCallbacksAndMessages(null)
-        fadeQueued = false
+        pairOnReady = false
         hid?.let { profile ->
             if (allowed()) {
-                neutral()
                 live?.let { profile.disconnect(it) }
                 if (ready || registering) profile.unregisterApp()
             }
@@ -354,6 +388,18 @@ class Pad : Activity(), Motion.Output {
         registering = false
         live = null
         hid = null
+    }
+
+    override fun onStop() {
+        active = false
+        trial = null
+        controls?.stopWifiSetup()
+        stopAttempts()
+        main.removeCallbacksAndMessages(null)
+        fadeQueued = false
+        if (wifi.online || allowed()) neutral() else motion.cancel()
+        wifi.stop()
+        closeBluetooth()
         super.onStop()
     }
 
@@ -369,7 +415,7 @@ class Pad : Activity(), Motion.Output {
                     motion.cancel()
                     return say("Mouse registration ended. Open Settings.")
                 }
-                connect()
+                if (pairOnReady && pairing) pair() else connect()
             }
 
             override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
@@ -424,6 +470,7 @@ class Pad : Activity(), Motion.Output {
     }
 
     fun disableReconnect() {
+        wifi.disableReconnect()
         if (retry == null) return
         stopAttempts()
         say("Disconnected · connect in Settings")
@@ -469,7 +516,19 @@ class Pad : Activity(), Motion.Output {
         if (!changed) return
         motion.cancel()
         send(0, 0, 0, 0, 0, retryOnFailure = false)
-        if (live == null) return
+        if (live != null) buzz()
+    }
+
+    internal fun wifiConfirmed() {
+        motion.cancel()
+        buttons = 0
+        val label = name(slot)
+        touch.updateLabel(label)
+        say("Connected to $label over " + routeName(slot))
+        buzz()
+    }
+
+    private fun buzz() {
         if (prefs.getBoolean("buzz", true)) {
             val vibrator = getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
             val pulses =
@@ -485,6 +544,13 @@ class Pad : Activity(), Motion.Output {
     }
 
     fun disconnect() {
+        if (wifi.busy) {
+            neutral()
+            wifi.stop()
+            paused = true
+            prefs.edit().putBoolean("paused", true).apply()
+            return say("Disconnected · choose Connect to resume")
+        }
         if (!connected()) return
         val target = live ?: return
         val profile = hid ?: return
@@ -512,6 +578,7 @@ class Pad : Activity(), Motion.Output {
 
     fun connect() {
         stopAttempts()
+        if (isWifi() && !pairing) return startMouse()
         val profile = hid ?: return startMouse()
         val bluetooth = adapter ?: return startMouse()
         if (!ready || !allowed() || !bluetooth.isEnabled) return startMouse()
@@ -546,16 +613,27 @@ class Pad : Activity(), Motion.Output {
         main.postDelayed(check, 9000)
     }
 
-    fun choose(i: Int, mac: String) {
+    fun wifiBusy() = wifi.busy
+
+    fun choose(i: Int, mac: String, edit: SharedPreferences.Editor = prefs.edit()) {
+        if (!active || i !in 0 until count) return
         neutral()
+        stopAttempts()
+        wifi.stop()
+        if (mac.startsWith("wifi:")) closeBluetooth()
         live = null
         pairing = false
+        pairOnReady = false
+        if (address(i) != mac) WifiStore.forget(edit, address(i))
         slot = i
         paused = false
-        prefs.edit().putBoolean("paused", false).putInt("slot", i).putString("mac$i", mac).apply()
+        edit.putBoolean("paused", false).putInt("slot", i).putString("mac$i", mac).apply()
         loadSpeed()
         say("Selecting " + name(slot))
-        connect()
+        if (isWifi() && !lanAllowed()) {
+            requestWifiFor = -1
+            requestPermissions(arrayOf(android.Manifest.permission.ACCESS_LOCAL_NETWORK), 2)
+        } else connect()
     }
 
     override fun swap(direction: Int) {
@@ -570,6 +648,12 @@ class Pad : Activity(), Motion.Output {
         send(buttons, x, y, wheel, pan, retryOnFailure = true)
 
     private fun send(buttons: Int, x: Int, y: Int, wheel: Int, pan: Int, retryOnFailure: Boolean) {
+        if (wifi.online) {
+            if (wifi.report(buttons, x, y, wheel, pan) &&
+                trial != null && (x != 0 || y != 0 || wheel != 0 || pan != 0)
+            ) trial?.submitted(SystemClock.uptimeMillis())
+            return
+        }
         // Only confirm() sets live, after matching the selected address. Slot
         // changes clear it before switching or preserve the same paired device.
         if (!ready) return
@@ -592,7 +676,7 @@ class Pad : Activity(), Motion.Output {
         }
     }
 
-    private fun say(status: String) {
+    internal fun say(status: String) {
         message = status
         wake()
         touch.invalidate()
@@ -612,11 +696,17 @@ class Pad : Activity(), Motion.Output {
     }
 
     fun pair() {
-        val profile = hid ?: return startMouse()
-        if (!ready) return startMouse()
+        if (!allowed() || adapter?.isEnabled != true) return recover()
         neutral()
         stopAttempts()
+        wifi.stop()
         pairing = true
+        val profile = hid
+        if (!ready || profile == null) {
+            pairOnReady = true
+            return startMouse()
+        }
+        pairOnReady = false
         profile.connectedDevices.forEach { profile.disconnect(it) }
         live = null
         say("Find this phone on the Mac, pair, then assign a slot.")
@@ -664,6 +754,7 @@ class Pad : Activity(), Motion.Output {
 
     fun closeSettings() {
         val panel = controls ?: return
+        panel.stopWifiSetup()
         onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
         root.removeView(panel)
         controls = null
@@ -687,6 +778,19 @@ class Pad : Activity(), Motion.Output {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
         private var deviceLabel = ""
+        private var routeIcon: Glyph? = null
+        private var iconOffset = 0f
+        private var cornerRight = 0
+        private var cornerTop = 0
+
+        override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+            val safe = insets.getInsets(WindowInsets.Type.displayCutout())
+            cornerRight = safe.right
+            // Keep the label below a centre camera while leaving room for the dots.
+            cornerTop = maxOf(0, safe.top - dp(9))
+            invalidate()
+            return super.onApplyWindowInsets(insets)
+        }
 
         fun updateLabel(deviceName: String) {
             val letter = Slots.letter(slot)
@@ -699,6 +803,8 @@ class Pad : Activity(), Motion.Output {
                         TextUtils.TruncateAt.END,
                     )
                     .toString()
+            routeIcon = Glyph(routeName(slot), color(slot), dp(14))
+            iconOffset = labelPaint.measureText(deviceLabel) + dp(19)
         }
 
         private var dragPointer = MotionEvent.INVALID_POINTER_ID
@@ -726,14 +832,19 @@ class Pad : Activity(), Motion.Output {
             paint.style = Paint.Style.FILL
             paint.color = 0xff9ca7ac.toInt()
             for (i in -1..1) canvas.drawCircle(
-                w - dp(36) + i * dp(8),
-                h - dp(40),
+                w - cornerRight - dp(36) + i * dp(8),
+                (cornerTop + dp(48)).toFloat(),
                 dp(2).toFloat(),
                 paint,
             )
             if (online) {
                 labelPaint.color = color(slot)
-                canvas.drawText(deviceLabel, w - dp(22), h - dp(56), labelPaint)
+                val right = w - cornerRight - dp(22)
+                canvas.drawText(deviceLabel, right, (cornerTop + dp(32)).toFloat(), labelPaint)
+                canvas.save()
+                canvas.translate(right - iconOffset, (cornerTop + dp(20)).toFloat())
+                routeIcon?.draw(canvas)
+                canvas.restore()
             } else {
                 paint.textAlign = Paint.Align.CENTER
                 paint.textSize = dp(14).toFloat()
@@ -747,7 +858,7 @@ class Pad : Activity(), Motion.Output {
         override fun onTouchEvent(e: MotionEvent): Boolean {
             wake()
             val action = e.actionMasked
-            val nearCorner = e.x > width - dp(68) && e.y > height - dp(72)
+            val nearCorner = e.x > width - cornerRight - dp(68) && e.y < cornerTop + dp(76)
             if (action == MotionEvent.ACTION_DOWN) corner = nearCorner
             if (corner) {
                 if (action == MotionEvent.ACTION_UP && nearCorner) settings()

@@ -28,6 +28,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
     private var reordering = false
     private var expanded = -1
     private var picker = -1
+    private var wifiSetup: WifiSetup? = null
     private var deleting = -1
     private var editing = -1
     private var draft = 0
@@ -192,7 +193,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         if (picker >= 0) return devices()
         if (!a.connected()) {
             text(body, a.message, 14, MUTED).setPadding(d(4), d(14), 0, 0)
-            if (!a.ready) wide(action(body, "Check Bluetooth", accent, task = a::recover))
+            if (!a.isWifi() && !a.ready) wide(action(body, "Check Bluetooth", accent, task = a::recover))
         }
         section(if (reordering) "ORDER & COLOUR" else "DEVICES")
         for (i in 0 until a.count) slot(i)
@@ -288,7 +289,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         if (a.lastTrial.isNotEmpty()) text(test, a.lastTrial, 14, ICE)
         text(
             test,
-            "Use the pad, then reopen Settings for results. Timing ends at Android Bluetooth. " +
+            "Use the pad, then reopen Settings for results. Timing ends at Bluetooth submission or the Wi-Fi queue. " +
                 "For battery use, stay unplugged for at least 10 minutes.",
             13,
             MUTED,
@@ -538,14 +539,25 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         badge.setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
         badge.background = Panel(a, BG, c, true)
         badge.layoutParams = LP(d(36), d(36))
-        val title = text(row, a.name(i), 17, WHITE, true)
-        grow(title)
+        val info = block(row)
+        grow(info)
+        info.setPadding(d(12), 0, d(6), 0)
+        val name = a.name(i)
+        val kind = if (empty) "" else a.routeName(i)
+        val title = text(info, name, 17, WHITE, true)
         title.setSingleLine()
         title.ellipsize = TextUtils.TruncateAt.END
-        title.setPadding(d(12), 0, d(6), 0)
+        if (!empty) {
+            val route = text(info, kind, 13, MUTED, true)
+            route.setCompoundDrawables(Glyph(kind, c, d(16)), null, null, null)
+            route.compoundDrawablePadding = d(5)
+            route.setSingleLine()
+            route.ellipsize = TextUtils.TruncateAt.END
+        }
+        val description = "Slot " + Slots.letter(i) + ", " + name + if (empty) "" else ", " + kind
         if (reordering) {
             click(row) { editColour(i) }
-            row.contentDescription = "Change colour for slot " + Slots.letter(i) + ", " + a.name(i)
+            row.contentDescription = "Change colour for $description"
             val colour = text(row, "COLOUR", 11, c, true)
             colour.gravity = Gravity.CENTER
             colour.letterSpacing = .07f
@@ -564,11 +576,14 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         val status =
             when {
                 empty -> "Assign"
-                !selected -> "Saved"
+                !selected -> ""
                 a.connected() -> "●  Connected"
+                a.wifiBusy() -> "Connecting"
                 else -> "Selected"
             }
-        text(row, status, 13, if (selected) c else MUTED, true)
+        if (status.isNotEmpty()) text(row, status, 13, c, true)
+        row.contentDescription = description + if (status.isEmpty()) "" else ", " + status.removePrefix("●  ")
+        row.stateDescription = if (expanded == i) "Expanded" else "Collapsed"
         text(row, if (expanded == i) "  −" else "  ›", 22, MUTED)
         click(row) {
             expanded = if (expanded == i) -1 else i
@@ -577,7 +592,10 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         }
         if (expanded != i) return
         if (deleting == i) {
-            text(box, "Remove this slot? Bluetooth pairing stays saved. Later slots move up.", 14)
+            val detail = if (a.isWifi(i))
+                "Remove this slot and its Wi-Fi key? Use Forget phone on the Mac to revoke access."
+                else "Remove this slot? Bluetooth pairing stays saved. Later slots move up."
+            text(box, detail, 14)
                 .setPadding(d(12), d(8), d(12), d(8))
             val actions = block(box, true, 0, 0, 3)
             slotAction(actions, "Cancel", ICE) {
@@ -593,7 +611,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
             return
         }
         val actions = block(box, true, 0, 0, 5)
-        if (selected && a.connected()) slotAction(actions, "Disconnect", c, a::disconnect)
+        if (selected && (a.connected() || a.wifiBusy())) slotAction(actions, "Disconnect", c, a::disconnect)
         else if (!empty)
             slotAction(actions, "Connect", c) {
                 expanded = -1
@@ -610,15 +628,46 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         }
     }
 
+    fun showWifi(i: Int) {
+        if (picker != i || guide || wifiSetup != null) return
+        val setup = WifiSetup(a, i) {
+            picker = -1
+            expanded = -1
+            scroll.scrollTo(0, 0)
+        }
+        wifiSetup = setup
+        setup.setOnDismissListener { if (wifiSetup === setup) wifiSetup = null }
+        setup.show()
+    }
+
+    fun stopWifiSetup() {
+        wifiSetup?.dismiss()
+        wifiSetup = null
+    }
+
+    fun wifiDenied() {
+        Toast.makeText(a, "Allow Local network in App info to use Wi-Fi.", Toast.LENGTH_LONG).show()
+    }
+
     private fun devices() {
         wide(action(body, "‹  Back to devices", accent, task = ::back))
         section("ASSIGN SLOT " + Slots.letter(picker))
-        if (!a.ready || !a.allowed()) {
-            text(body, a.message, 15, MUTED)
+        val wifi = action(body, "Wi-Fi Mac", ICE) { a.setupWifi(picker) }
+        wifi.background = Panel(a, tint(ICE), ICE, true)
+        wide(wifi)
+        (wifi.layoutParams as LP).topMargin = d(10)
+        text(body, "Use Glide Receiver over local Wi-Fi or Tailscale.", 13, MUTED)
+            .setPadding(d(4), d(8), 0, d(6))
+        section("BLUETOOTH")
+        if (!a.allowed() || a.adapter?.isEnabled != true) {
+            text(body, "Allow Nearby devices and turn on Bluetooth to see paired computers.", 15, MUTED)
             wide(action(body, "Check Bluetooth", accent, CARD, a::recover))
             return
         }
-        wide(action(body, "Pair a new device", BG, accent, a::pair))
+        val pair = action(body, "Pair a new device", accent, task = a::pair)
+        pair.background = Panel(a, tint(accent), accent, true)
+        (pair.layoutParams as LP).topMargin = d(10)
+        wide(pair)
         if (a.pairing) {
             text(body, a.message, 15)
             wide(action(body, "Refresh paired devices", accent, CARD, ::refresh))
@@ -793,7 +842,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
         section("SHORTCUT")
         text(
             body,
-            "Tap the dots in the bottom-right corner to open Settings. Choose Order & colour to customise devices. Slot A buzzes once, B twice, C three times and so on.",
+            "Tap the dots in the top-right corner to open Settings. Choose Order & colour to customise devices. Slot A buzzes once, B twice, C three times and so on.",
             15,
             MUTED,
         )

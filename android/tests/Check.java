@@ -9,7 +9,32 @@ class Check implements Motion.Output {
     }
     public void swap(int direction){swap+=direction;}
     public void settings(){settings++;}
+    private static void wifiChecks() {
+        for (String ip : new String[]{"192.168.1.44","10.20.33.140","172.16.1.9","172.31.1.8",
+                                     "100.64.0.1","100.127.255.254"}) {
+            var address = WifiLink.Companion.address(ip);
+            assert address != null;
+            assert WifiLink.Companion.tunnel(address) == ip.startsWith("100.");
+        }
+        for (String ip : new String[]{"localhost","127.0.0.1","::1","10.0.0.256","10.0.1", "10.08.0.1",
+                                     "172.15.255.255","172.32.0.1","8.8.8.8","0.0.0.0","100.63.255.255",
+                                     "100.128.0.1","100.100.100.100","100.100.0.1","100.115.92.1","100.115.93.1"}) {
+            assert WifiLink.Companion.address(ip) == null;
+        }
+        byte[] phone = new byte[32], mac = new byte[32], pin = new byte[32];
+        for (int i=0;i<32;i++) {
+            phone[i]=(byte)i; mac[i]=(byte)(i+32); pin[i]=(byte)(i+64);
+        }
+        assert WifiLink.Companion.code(phone,mac,pin).equals("5828 4275");
+        byte[] commitment = WifiLink.Companion.commitment(phone,pin);
+        assert java.util.HexFormat.of().formatHex(commitment)
+            .equals("9f1f0f1e347608d46b92092abeb385c0f61e6b0438758043ea44c8a7422ade11");
+        pin[1]++;
+        assert !java.util.Arrays.equals(commitment, WifiLink.Companion.commitment(phone,pin));
+    }
+
     public static void main(String[] args) {
+        wifiChecks();
         assert Slots.letter(0).equals("A") && Slots.letter(1).equals("B");
         assert Slots.letter(25).equals("Z") && Slots.letter(26).equals("AA") && Slots.letter(52).equals("BA");
         assert Slots.afterSwap(0,0,1)==1 && Slots.afterSwap(1,0,1)==0 && Slots.afterSwap(2,0,1)==2;
@@ -80,6 +105,6 @@ class Check implements Motion.Output {
         assert result.contains("12.5 mAh");
         assert new Trial(0,-1).result(600000,100).contains("unavailable");
         assert new Trial(0,100).result(20,99).contains("No movement samples");
-        System.out.println("Gesture and diagnostics checks passed");
+        System.out.println("Gesture, diagnostics, pairing and network address checks passed");
     }
 }
