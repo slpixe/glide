@@ -11,7 +11,9 @@ const repo = 'https://github.com/slpixe/glide';
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist');
 await cp('public', 'dist', { recursive: true });
+const {svg,lights} = scene();
 const html = (await readFile('index.html', 'utf8'))
+  .replace('{lights}', lights)
   .replaceAll('{apk}', repo + '/releases/download/v' + version + '/Glide-' + version + '.apk')
   .replaceAll('{release}', repo + '/releases/tag/v' + version)
   .replaceAll('{repo}', repo)
@@ -20,4 +22,4 @@ const html = (await readFile('index.html', 'utf8'))
   .replaceAll('{checksum}', sha256);
 if (/\{[a-z]+\}/.test(html)) throw Error('Unresolved page placeholder');
 await writeFile('dist/index.html', html);
-await writeFile('dist/night.svg', scene());
+await writeFile('dist/night.svg', svg);
