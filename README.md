@@ -2,6 +2,8 @@
 
 # Glide
 
+[Website](https://glide.slpixe.com/) · [Downloads](https://github.com/slpixe/glide/releases) · [Gesture guide](https://glide.slpixe.com/#gestures)
+
 **Use your Android phone as a Bluetooth trackpad.** Pair it with your computer, put the phone beside your keyboard and swipe with three fingers to switch computers.
 
 Native Kotlin · Android 15+ · Bluetooth HID Device · No desktop software · No internet permission
@@ -85,6 +87,10 @@ Choose **Settings → Diagnostics → Start trackpad test**. Move continuously f
 If the pointer does not move, check that the phone is unlocked, Glide is visible and the slot says **Connected**. Close other Bluetooth mouse apps. Tap the slot and choose **Connect**. If the computer previously paired with the phone for another purpose, try pairing again from Glide.
 
 For a bug report, include the Android version, computer OS and steps to reproduce. Redact device names, Bluetooth addresses and pairing codes from screenshots or logs.
+
+## Website
+
+The [static site](website) builds independently with Node.js. See the [preview and release instructions](website/README.md).
 
 ## Maintainer
 

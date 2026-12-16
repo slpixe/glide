@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09091b">
+  <title>Glide — A Bluetooth trackpad for Android</title>
+  <meta name="description" content="Move, click, scroll and switch computers with your Android phone. Glide connects directly over Bluetooth, with no desktop app or account.">
+  <link rel="canonical" href="https://glide.slpixe.com/">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <meta property="og:title" content="Glide · Your phone. Your trackpad.">
+  <meta property="og:description" content="A tiny Bluetooth trackpad for Android. Switch computers with a three-finger swipe.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://glide.slpixe.com/">
+  <meta property="og:image" content="https://glide.slpixe.com/share.png">
+  <meta property="og:image:alt" content="Glide’s device slots and speed controls against a neon skyline">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="/guide.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .9a11.3 11.3 0 0 0-3.57 22c.57.1.77-.25.77-.55v-2.11c-3.14.68-3.8-1.33-3.8-1.33-.52-1.3-1.26-1.65-1.26-1.65-1.03-.7.08-.69.08-.69 1.13.08 1.73 1.17 1.73 1.17 1.01 1.73 2.65 1.23 3.3.95.11-.73.4-1.23.72-1.51-2.51-.29-5.15-1.26-5.15-5.59 0-1.23.44-2.24 1.16-3.03-.11-.28-.5-1.43.11-2.99 0 0 .95-.3 3.11 1.16a10.8 10.8 0 0 1 5.66 0c2.16-1.46 3.1-1.16 3.1-1.16.62 1.56.23 2.71.12 2.99a4.35 4.35 0 0 1 1.16 3.03c0 4.34-2.65 5.3-5.17 5.58.41.36.77 1.04.77 2.1v3.08c0 .3.2.66.78.55A11.3 11.3 0 0 0 12 .9Z"/></symbol>
+  <symbol id="bt" viewBox="0 0 24 24"><path d="m6 6 11 11-5 5V2l5 5L6 18"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="mac" viewBox="0 0 32 32"><path d="M5 22V7h22v15M2 23h28l-2 3H4Z"/></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 2 21 14l-8 1-5 7z"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <a class="brand" href="/" aria-label="Glide home"><img alt="Glide" src="/glide.svg" width="124" height="27"></a>
+  <nav aria-label="Main">
+    <a href="#gestures">Gestures</a><a href="#setup">Setup</a><a href="#questions">FAQ</a>
+    <a href="{repo}" class="github" aria-label="GitHub"><svg><use href="#git"/></svg>GitHub<svg><use href="#go"/></svg></a>
+  </nav>
+</div></header>
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap stage">
+      <div class="intro">
+        <p class="eyebrow"><svg><use href="#bt"/></svg> Bluetooth for Android</p>
+        <h1 id="title">Your phone.<br><em>Your trackpad.</em></h1>
+        <p class="lead">Point, click and scroll from your Android phone. Swipe with three fingers to switch computers.</p>
+        <div class="calls">
+          <a class="button primary" href="{apk}"><svg><use href="#download"/></svg>Download APK</a>
+          <a class="button secondary" href="#setup">How to pair <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="build"><a href="{release}">v{version}</a> <span>·</span> 52.7 KiB <span>·</span> Android 15+</p>
+      </div>
+      <figure class="product" aria-label="Glide settings preview with two computers and separate controls for pointer and scroll speed">
+        <div class="phone">
+          <div class="glass" aria-hidden="true">
+            <div class="status"><img src="/glide.svg" alt=""><b>Done</b></div>
+            <div class="tabs"><b>Settings</b><b>Gestures</b></div>
+            <div class="group">Devices</div>
+            <div class="slot amber">
+              <div class="device"><b>A</b>Studio<small>● Connected</small><span>−</span></div>
+              <div class="device-actions">
+                <div><svg viewBox="0 0 24 24"><path d="M12 2v9M6 5a9 9 0 1 0 12 0"/></svg>Disconnect</div>
+                <div><svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4m4 4-4 4M21 17H4l4 4m-4-4 4-4"/></svg>Reassign</div>
+                <div><svg viewBox="0 0 24 24"><path d="M3 6h18M9 3h6M5 9l2 12h10l2-12m-9 1v7m4-7v7"/></svg>Remove</div>
+              </div>
+            </div>
+            <div class="slot mint"><div class="device"><b>B</b>Laptop<small>Saved</small><span>›</span></div></div>
+            <div class="tools"><span>＋ Add slot</span><span>Order &amp; colour</span></div>
+            <div class="group">Motion</div>
+            <div class="motion">
+              <strong>All devices</strong>
+              <div class="setting">Pointer speed <b>1.6×</b></div><div class="rail"><i></i></div>
+              <div class="setting scroll">Scroll speed <b>1.0×</b></div><div class="rail scroll"><i></i></div>
+              <div class="sync">Sync speeds across devices <b>Ⅰ <i>///</i></b></div>
+              <div class="hint">Turn off to restore individual speeds.</div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="gestures" class="wrap panel">
+    <div class="caption">Gestures</div>
+    <h2>One, two, three fingers.</h2>
+    <div class="guide">
+      <div class="choices" aria-label="Choose a gesture to preview">
+        <button data-mode="move" aria-pressed="true"><strong>Move the pointer</strong><span>Slide one finger. Tap to click.</span></button>
+        <button data-mode="scroll" aria-pressed="false"><strong>Scroll a page</strong><span>Slide two fingers up or down.</span></button>
+        <button data-mode="switch" aria-pressed="false"><strong>Switch computers</strong><span>Swipe three fingers left or right.</span></button>
+      </div>
+      <div class="demo" data-mode="move" aria-hidden="true">
+        <div class="example">
+          <div class="machine"><svg><use href="#mac"/></svg><b>A</b></div>
+          <div class="surface">
+            <div class="trail"><i></i><i></i><i></i></div>
+            <div class="hand"><i></i><i></i><i></i></div>
+            <div class="dots">•••</div>
+          </div>
+          <div class="machine"><svg><use href="#mac"/></svg><b>B</b></div>
+        </div>
+        <span class="description">Slide to point</span>
+      </div>
+    </div>
+    <details><summary>See all gestures</summary>
+      <dl>
+        <div><dt>Left click</dt><dd>Tap with one finger. Tap twice to double-click.</dd></div>
+        <div><dt>Right click</dt><dd>Tap with two fingers.</dd></div>
+        <div><dt>Middle click</dt><dd>Tap with three fingers.</dd></div>
+        <div><dt>Drag</dt><dd>Tap, then press and slide. For more room, put another finger down before lifting the first.</dd></div>
+        <div><dt>Back or forward</dt><dd>Swipe two fingers left or right, then lift. Requires an app that supports mouse side buttons.</dd></div>
+        <div><dt>Horizontal scroll</dt><dd>Turn off two-finger navigation in Settings, then slide sideways with two fingers.</dd></div>
+        <div><dt>Settings</dt><dd>Hold three fingers still or tap the corner dots.</dd></div>
+      </dl>
+    </details>
+  </section>
+  <section id="setup" class="wrap panel">
+    <div class="caption">Setup</div>
+    <h2>No desktop app needed.</h2>
+    <ol class="steps">
+      <li><h3>Get Glide</h3><p><a href="{apk}">Install the APK</a> on Android 15 or newer. Open Glide and allow Nearby devices.</p></li>
+      <li><h3>Pair over Bluetooth</h3><p>Tap an empty slot, choose <b>Assign</b>, then <b>Pair a new device</b>. Select your phone on your computer and confirm the codes.</p></li>
+      <li><h3>Start swiping</h3><p>Refresh the paired list, select your computer and tap <b>Done</b>. Keep Glide open and your phone unlocked.</p></li>
+    </ol>
+  </section>
+  <section class="wrap panel faq" id="questions">
+    <div><div class="caption">FAQ</div><h2>Good to know.</h2></div>
+    <div>
+      <details><summary>Do I need a desktop app?</summary><p>Glide connects directly as a Bluetooth mouse. Your computer needs Bluetooth mouse support. You can use it offline, without a desktop app or an account.</p></details>
+      <details><summary>Will my phone work?</summary><p>Glide needs Android 15 or newer and the Bluetooth HID Device profile. Support varies by phone. The <a href="{repo}/releases/tag/v1.9.1">older 1.9.1 build</a> supports Android 9–14 and uses a separate app ID.</p></details>
+      <details><summary>How can I tell which computer is active?</summary><p>The border colour, device name and slot letter identify your connection. Slot A buzzes once and slot B twice. Set your own colours in <b>Order &amp; colour</b>.</p></details>
+      <details><summary>What stays on my phone?</summary><p>Your saved slots and preferences stay on your phone. The Bluetooth release has no internet permission or analytics. Only the connected computer receives your mouse input.</p></details>
+      <details><summary>Why is the trackpad black?</summary><p>The screen gives you room to move. To hide the border, label and dots after 15 seconds of inactivity, turn on idle fade. Touch the pad to bring them back.</p></details>
+      <details><summary>Where can I report an issue?</summary><p>Use <a href="{repo}/issues">GitHub Issues</a>. Include your Android version, computer operating system and steps to reproduce the problem. Remove identifying details from screenshots.</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap bar">
+  <a href="/" class="brand"><img alt="Glide" src="/glide.svg" width="102" height="22"></a>
+  <span>Made by <a href="https://slpixe.com/">Slpixe</a></span>
+  <a href="{repo}/blob/main/LICENSE">MIT licence</a><a href="{repo}">Source code ↗</a>
+</div></footer>
+</body></html>

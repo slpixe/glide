@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="40" viewBox="0 0 184 40" fill="none">
+ <title>Glide</title>
+ <linearGradient id="g" x2="0" y2="1">
+  <stop stop-color="#fff"/><stop offset=".48" stop-color="#d6fdff"/><stop offset="1" stop-color="#30f5ff"/>
+ </linearGradient>
+ <path stroke="url(#g)" stroke-width="5.2" transform="translate(7 1) skewX(-13)" d="M36 4H8L4 8V30L8 34H36V20H22 M49 4V34H75 M87 4V34 M100 4H122L131 13V26L123 34H100V14 M173 4H144V34H173 M145 19H168"/>
+</svg>
