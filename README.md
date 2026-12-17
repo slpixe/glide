@@ -6,16 +6,16 @@
 
 **Turn your Android phone into a trackpad over Bluetooth or Wi-Fi.** Point, click and scroll on the black screen. Swipe with three fingers to switch computers.
 
-## Download Glide 1.11.0
+## Download Glide 1.11.1
 
 | Download | Requirements | When to install |
 | --- | --- | --- |
-| [Glide for Android · APK](https://github.com/slpixe/glide/releases/download/v1.11.0/Glide-1.11.0.apk) | Android 15 or newer | Install on your phone for either connection type. |
-| [Glide Receiver · Mac ZIP](https://github.com/slpixe/glide/releases/download/v1.11.0/Glide-Receiver-1.11.0-arm64.zip) | Apple silicon, macOS 15 or newer | Install on each Mac you control over Wi-Fi or Tailscale. |
+| [Glide for Android · APK](https://github.com/slpixe/glide/releases/download/v1.11.1/Glide-1.11.1.apk) | Android 15 or newer | Install on your phone for either connection type. |
+| [Glide Receiver 1.11.0 · Mac ZIP](https://github.com/slpixe/glide/releases/download/v1.11.0/Glide-Receiver-1.11.0-arm64.zip) | Apple silicon, macOS 15 or newer | Install once on each Mac you control over Wi-Fi or Tailscale. |
 
 Bluetooth works directly with computers that accept a Bluetooth mouse. You can keep a Bluetooth slot and a Wi-Fi slot for the same Mac. Only the selected slot receives input.
 
-See the [release notes and SHA-256 checksums](https://github.com/slpixe/glide/releases/tag/v1.11.0). The Mac receiver is ad-hoc signed and has no Apple notarisation. See the [Mac installation guide](macos/README.md) before opening it.
+See the [release notes and SHA-256 checksums](https://github.com/slpixe/glide/releases/tag/v1.11.1). The Mac receiver is ad-hoc signed and has no Apple notarisation. See the [Mac installation guide](macos/README.md) before opening it.
 
 **Upgrading from 1.10.2 or later?** Install the APK over Glide to keep your slots and preferences. Versions up to 1.10.1 use a different application ID. If you have one of those versions, disconnect it, then set up your devices in the new app before removing the old one.
 
@@ -67,6 +67,10 @@ Bluetooth slots need a phone that supports the Bluetooth HID Device profile. And
 
 Two-finger navigation is on by default. Swipe decisively sideways and lift both fingers. Each gesture sends a single mouse button press and release. Turn the setting off to restore horizontal scrolling. Some computers cache the old three-button mouse layout. If navigation fails after upgrading, remove the Bluetooth pairing at both ends and pair again. Browser support varies.
 
+## App orientation
+
+Open **Settings → App orientation**. **System** follows Android’s rotation setting. For landscape with rotation lock on, choose **90°** with the top of the phone on your left or **270°** with it on your right. **0°** is upright and **180°** is upside down. The angle applies immediately to Settings and the trackpad, across all slots.
+
 ## Switching computers
 
 Assign each computer to a slot. Settings shows an icon and the connection type under each device name. Only the active slot says **Connected**. Its icon, slot letter and name appear above the top-right dots. **A** buzzes once, **B** twice, and so on.
@@ -74,6 +78,7 @@ Assign each computer to a slot. Settings shows an icon and the connection type u
 - **Order & colour** changes the swipe order and each device’s accent. The colour and speeds follow the device. The letter and buzz count follow its position.
 - **Sync speeds across devices** starts with the selected device’s pointer and scroll speeds. Switch it off to restore the individual settings.
 - **Reconnect after a drop** retries a lost connection while Glide is open. Retry delays are 1, 4 and 10 seconds. A Wi-Fi retry may take additional time to discover a changed address. Switching slots, starting pairing, leaving Glide or turning the option off stops retries. Manual disconnects stay disconnected.
+- For a Tailscale slot, check that both devices are connected to Tailscale and Glide Receiver is running after a Mac restart. Choose **Connect** on the existing slot to resume.
 - **Disconnect** keeps the pairing and slot. **Remove** deletes the slot from Glide and leaves any Bluetooth pairing in Android. Removing a Wi-Fi slot erases the local credential. Choose **Forget phone** on the Mac to revoke it there too.
 
 ## Privacy and power

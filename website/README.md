@@ -9,7 +9,7 @@ python3 -m http.server --bind 127.0.0.1 --directory dist 8080
 
 Open <http://127.0.0.1:8080/>. The build renders the skyline from `scene.mjs`, fills the release links in `index.html` and copies `public/` into `dist/`. Asset URLs include a short hash of their contents to refresh cached files when the design changes. Cloudflare Pages builds from `website/` on `main` and serves only `dist/`. The local server does not interpret Pages’ `_headers`.
 
-For each release, check the APK and Mac ZIP filenames. Update `version`, `apkBytes`, `receiverBytes`, `sha256` and `receiverSha256` in `build.mjs`. Confirm the platform requirements and signing instructions in `index.html`. Publish both GitHub assets before deploying the page, then check the live download links and hashes against the release files. Keep private builds and identifying device details out of the site.
+In `build.mjs`, update `version`, `apkBytes` and `sha256` for Android releases. Update `receiverVersion`, `receiverBytes` and `receiverSha256` when the Mac receiver changes. Confirm the platform requirements and signing instructions in `index.html`. Publish new GitHub assets before deploying the page, then check the live download links and hashes against the release files. Keep private builds and identifying device details out of the site.
 
 ## Motion
 

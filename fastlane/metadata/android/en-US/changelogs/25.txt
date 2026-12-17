@@ -1,0 +1,3 @@
+Choose System, 0°, 90°, 180° or 270° in Settings → App orientation. The trackpad and Settings rotate together, even when Android’s rotation lock is on.
+
+Clearer Tailscale messages tell you when to check the phone’s connection or open Tailscale and Glide Receiver on the Mac.

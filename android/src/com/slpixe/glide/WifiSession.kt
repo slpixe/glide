@@ -44,7 +44,8 @@ internal class WifiSession(private val pad: Pad) : WifiLink.Events {
         val saved = WifiLink.address(pad.prefs.getString("ip:$target", "").orEmpty())
         pad.say(if (retrying) "Reconnecting…" else "Connecting to " + pad.name(pad.slot) + "…")
         if (saved != null && WifiLink.tunnel(saved)) {
-            val vpn = Lan.route(pad, saved) ?: return unavailable("Connect Tailscale on this phone and Mac.")
+            val vpn = Lan.route(pad, saved)
+                ?: return unavailable("Connect Tailscale on this phone, then try again.")
             return open(vpn, saved)
         }
         val lan = Lan.current(pad) ?: return unavailable("Connect to the same Wi-Fi as your Mac.")
@@ -113,10 +114,12 @@ internal class WifiSession(private val pad: Pad) : WifiLink.Events {
                 val lan = Lan.current(pad)
                 if (lan != null) return@post locate(lan, link.host, reason)
             }
-            if (reason == WifiLink.Failure.DROPPED || reason == WifiLink.Failure.NETWORK)
-                unavailable(if (WifiLink.tunnel(link.host)) "Check Tailscale and Glide Receiver on the Mac."
-                    else reason.hint)
-            else finish(reason.hint)
+            if (reason == WifiLink.Failure.DROPPED || reason == WifiLink.Failure.NETWORK) {
+                val hint = if (WifiLink.tunnel(link.host))
+                    "Open Tailscale and Glide Receiver on the Mac, then tap Connect."
+                else reason.hint
+                unavailable(hint)
+            } else finish(reason.hint)
         }
     }
 

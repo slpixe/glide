@@ -1,4 +1,6 @@
 package com.slpixe.glide;
+import static android.content.pm.ActivityInfo.*;
+
 class Check implements Motion.Output {
     int buttons,x,y,w,p,taps,swap,settings,releases;
     public void report(int b,int u,int v,int a,int h) {
@@ -35,6 +37,14 @@ class Check implements Motion.Output {
 
     public static void main(String[] args) {
         wifiChecks();
+        var rotation = PadOrientation.INSTANCE;
+        // Android ActivityInfo constants are inlined in Kotlin. JVM tests run without Android.
+        assert rotation.request(PadOrientation.SYSTEM)==SCREEN_ORIENTATION_UNSPECIFIED;
+        assert rotation.request(0)==SCREEN_ORIENTATION_PORTRAIT;
+        assert rotation.request(90)==SCREEN_ORIENTATION_LANDSCAPE;
+        assert rotation.request(180)==SCREEN_ORIENTATION_REVERSE_PORTRAIT;
+        assert rotation.request(270)==SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+        assert rotation.request(42)==SCREEN_ORIENTATION_UNSPECIFIED;
         assert Slots.letter(0).equals("A") && Slots.letter(1).equals("B");
         assert Slots.letter(25).equals("Z") && Slots.letter(26).equals("AA") && Slots.letter(52).equals("BA");
         assert Slots.afterSwap(0,0,1)==1 && Slots.afterSwap(1,0,1)==0 && Slots.afterSwap(2,0,1)==2;

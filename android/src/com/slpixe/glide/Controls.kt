@@ -252,6 +252,7 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
             13,
             MUTED,
         )
+        orientationPicker()
         section("PREFERENCES")
         val opts = block(body, false, 6, CARD, 14)
         toggle(opts, "Pointer acceleration", "acceleration", true)
@@ -768,6 +769,50 @@ internal class Controls(private val a: Pad) : FrameLayout(a) {
                 } else (if (pointer) "speed" else "scroll") + a.slot
             a.prefs.edit().putFloat(key, f).apply()
         }
+    }
+
+    private fun orientationPicker() {
+        section("APP ORIENTATION")
+        val card = block(body, false, 6, CARD, 12)
+        val row = block(card, true)
+        val hint = text(card, "", 13, MUTED)
+        hint.setPadding(d(2), d(9), d(2), 0)
+        val choices = intArrayOf(PadOrientation.SYSTEM, 0, 90, 180, 270)
+        fun select(degrees: Int) {
+            for (i in choices.indices) {
+                val button = row.getChildAt(i) as TextView
+                val selected = degrees == choices[i]
+                button.isSelected = selected
+                button.setTextColor(if (selected) accent else WHITE)
+                button.background =
+                    if (selected) Panel(a, tint(accent), accent, true)
+                    else Panel(a, BG, 0xff574676.toInt(), false)
+            }
+            hint.text = when (degrees) {
+                0 -> "Portrait · top of phone up"
+                90 -> "Landscape · top of phone on the left"
+                180 -> "Portrait · top of phone down"
+                270 -> "Landscape · top of phone on the right"
+                else -> "Follow Android’s rotation setting. Pick an angle to override rotation lock in Glide."
+            }
+            if (degrees != PadOrientation.SYSTEM) hint.append("\nApplies to the trackpad and Settings.")
+        }
+        for ((i, degrees) in choices.withIndex()) {
+            val label = if (degrees == PadOrientation.SYSTEM) "System" else "$degrees°"
+            val button = text(row, label, 14, WHITE, true)
+            button.gravity = Gravity.CENTER
+            button.minHeight = d(48)
+            button.contentDescription = "App orientation, $label"
+            grow(button)
+            if (i == 0) (button.layoutParams as LP).weight = 1.4f
+            else (button.layoutParams as LP).leftMargin = d(4)
+            click(button) {
+                a.prefs.edit().putInt(PadOrientation.KEY, degrees).apply()
+                select(degrees)
+                a.applyOrientation()
+            }
+        }
+        select(a.prefs.getInt(PadOrientation.KEY, PadOrientation.SYSTEM))
     }
 
     private fun toggle(box: LinearLayout, title: String, key: String, default: Boolean) {

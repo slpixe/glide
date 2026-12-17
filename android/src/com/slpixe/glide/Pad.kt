@@ -238,6 +238,7 @@ class Pad : Activity(), Motion.Output {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         prefs = getSharedPreferences("glide", MODE_PRIVATE)
+        applyOrientation()
         fadeEnabled = prefs.getBoolean("fade", false)
         paused = prefs.getBoolean("paused", false)
         slot = prefs.getInt("slot", 0)
@@ -737,6 +738,12 @@ class Pad : Activity(), Motion.Output {
     }
 
     private val back = OnBackInvokedCallback { controls?.back() }
+
+    internal fun applyOrientation() {
+        val degrees = prefs.getInt(PadOrientation.KEY, PadOrientation.SYSTEM)
+        val request = PadOrientation.request(degrees)
+        if (requestedOrientation != request) requestedOrientation = request
+    }
 
     override fun settings() {
         if (controls != null) return

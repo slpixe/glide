@@ -2,7 +2,7 @@
 
 Glide Receiver is a menu-bar app for **Apple silicon Macs running macOS 15 or newer**. Run it on each Mac you want to control over Wi-Fi or Tailscale. Bluetooth slots work without it.
 
-[Download Glide Receiver 1.11.0 for Mac](https://github.com/slpixe/glide/releases/download/v1.11.0/Glide-Receiver-1.11.0-arm64.zip) · [Download the Android APK](https://github.com/slpixe/glide/releases/download/v1.11.0/Glide-1.11.0.apk)
+[Download Glide Receiver 1.11.0 for Mac](https://github.com/slpixe/glide/releases/download/v1.11.0/Glide-Receiver-1.11.0-arm64.zip) · [Download the Android APK](https://github.com/slpixe/glide/releases/download/v1.11.1/Glide-1.11.1.apk)
 
 ## Before opening the receiver
 
